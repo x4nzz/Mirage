@@ -16,3 +16,9 @@ void MRGLookRefresh(void);
 // After settings are restored (a reinstall, the keychain backup): the applied theme read again, its generated
 // background picture made again if it is missing, and everything repainted. Main thread.
 void MRGThemeRestoreFiles(void);
+
+// 0.6.9, for the Theme editor: the same validation a catalog entry gets, so a theme made in the app is exactly as
+// safe as one fetched (only the known keys, colors as #RRGGBB, nothing that could name a path).
+NSDictionary *MRGThemeValidated(NSDictionary *raw);   // nil when it wouldn't pass
+BOOL MRGThemeApply(NSDictionary *theme, BOOL useBackground);   // stores it and paints it; NO when invalid
+void MRGThemeRemoveApplied(void);

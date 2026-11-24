@@ -17,6 +17,7 @@
 #import "MRGPrefs.h"
 #import "MRGDJLog.h"
 #import "MRGNowKit.h"
+#import "MRGLyricsNudge.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <dlfcn.h>
@@ -610,6 +611,9 @@ static void watchLyricsCard(void) {
 - (void)tick {
     if (!_wants || !_labels.count || !sgLead) return;
     NSInteger ms = sgPos ? sgPos() : 0;
+    // Lyrics nudge: this song's shift, if it has one, holds the highlight back (or moves it on early).
+    NSInteger nudge = MRGLyricsNudgeMS();
+    if (nudge) ms = MAX(0, ms - nudge);
     NSInteger index = ms >= 0 ? sgLead(_lines, ms) : -1;
     if (index >= (NSInteger)_labels.count) index = (NSInteger)_labels.count - 1;
     if (index != _active) {

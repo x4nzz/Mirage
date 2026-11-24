@@ -1,6 +1,17 @@
 # Changelog
 
-Mirage 0.6.0 is documented first. Vitrine's release notes follow, unchanged.
+Mirage 0.6.9 is documented first. Vitrine's release notes follow, unchanged.
+
+## Mirage 0.6.9
+
+- **Six more add-ons**, all off until turned on, each with its own shop art, icon and battery line: **Queue clock**, **Share card**, **Lyrics nudge**, **Rediscover**, **Theme editor** and **Persona packs**. All six are Low battery.
+- **Queue clock.** A glass pill on the cover says how many songs and about how long are left; tap it for the next three. Lengths are learned from the player; unknown songs use the median and the estimate says ≈.
+- **Share card.** A share button on the cover draws a 1080×1350 card (glass cover, title, artist, position, wordmark) and hands it to the share sheet. Drawn on the phone; no key, no upload until you share.
+- **Lyrics nudge.** One shift per song, a quarter second a tap, applied in Pop-up lyrics and Lyrics backdrop. Vitrine's own lyrics view is untouched.
+- **Rediscover.** Songs played again and again and then left alone, from Mirage's own history and any imported Spotify history. Play, shuffle, or save as a playlist; the page says what the list is built from.
+- **Theme editor.** Name a theme, pick its accent, glass tint and page colors, preview it, apply it through the theme engine's own checks, and export the catalog's JSON.
+- **Persona packs.** Five more DJ hosts (Late-night FM, Deadpan critic, Club MC, Film-nerd friend, Radio veteran) appended after the built-in seven, so saved choices keep their index. Switching the pack off puts the seven back.
+- **The shop list matches the build.** `addons/index.json` and `kBundledIndex` now list all 21 add-ons (they listed 7), with corrected versions and real `min_mirage` values. The merged index still lets this build describe itself.
 
 ## Mirage 0.6.0
 

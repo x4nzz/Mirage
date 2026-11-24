@@ -20,6 +20,7 @@
 #import "MRGPrefs.h"
 #import "MRGPlayer.h"
 #import "MRGNowKit.h"
+#import "MRGLyricsNudge.h"
 #import "MRGDJLog.h"
 
 static NSString *const kAddon = @"lyrics-backdrop";
@@ -242,6 +243,9 @@ static BOOL timed(NSArray *lines) {
     if (!_labels.count || !sgLead) return;
     NSInteger ms = sgPos ? sgPos() : 0;
     if (ms >= 0 && sgDelay) ms += sgDelay();
+    // Lyrics nudge: the playing song's own shift, when it has one.
+    NSInteger nudge = MRGLyricsNudgeMS();
+    if (nudge) ms = MAX(0, ms - nudge);
     NSInteger index = ms >= 0 ? sgLead(_lines, ms) : -1;
     if (index >= (NSInteger)_labels.count) index = (NSInteger)_labels.count - 1;
     if (index == _active) return;

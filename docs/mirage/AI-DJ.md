@@ -236,7 +236,7 @@ Mirage DJ, added in 0.2.0, plans a set and picks about 15 tracks that suit what 
    - **Off**: captions only.
    - **Speed** (0.7–1.5×, every engine; ElevenLabs is capped at 1.2) and **Pitch** (iPhone voices only), with a **Preview** row. If a network voice fails, the iPhone voice speaks instead and the debug log says why.
 5. **Vibe** (its own page):
-   - Persona: Classic, Chill radio host, Hype, Underground curator, Storyteller, Minimal. Each changes how the DJ talks and how long its lines are (from 8 words for Minimal to 40 for Storyteller). Underground curator also caps picks at Spotify popularity 65.
+   - Persona: Classic, Chill radio host, Hype, Underground curator, Storyteller, Minimal, Soft & soothing. Each changes how the DJ talks and how long its lines are (from 8 words for Minimal to 40 for Storyteller). Underground curator also caps picks at Spotify popularity 65. The **Persona packs** add-on appends five more (Late-night FM, Deadpan critic, Club MC, Film-nerd friend, Radio veteran) after these seven.
    - How often it talks: Auto (follows the persona), Every track, Every few tracks (the first and then every third), Only on switches (the first track of a set).
    - Your instructions: free text appended to the base prompt for picks and the chat.
 6. **Lower music while talking** turns Spotify's own audio down to about 30 % while the DJ speaks, then brings it back up. The music keeps playing underneath.

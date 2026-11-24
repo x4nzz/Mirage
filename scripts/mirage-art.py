@@ -21,8 +21,10 @@ W, H = 1080, 608          # 16:9 cover, 3x of a 360 pt card
 ICON = 132                # 44 pt @3x
 SS = 3                    # supersampling for shape masks
 IDS = ["vinyl", "dynamic-colors", "playlist-tools", "genres", "popup-lyrics", "trash", "shuffle-plus", "generic",
-       "radio", "focus", "on-repeat", "more-like-this", "cover-ring", "lyrics-backdrop", "queue-tools", "up-next"]
-NEW_066 = IDS[8:]
+       "radio", "focus", "on-repeat", "more-like-this", "cover-ring", "lyrics-backdrop", "queue-tools", "up-next",
+       "queue-clock", "share-card", "lyrics-nudge", "rediscover", "theme-editor", "persona-packs"]
+NEW_066 = IDS[8:16]       # 0.6.6–0.6.8: the first eight made for the shop
+NEW_069 = IDS[16:]        # 0.6.9: the six this release adds
 
 
 # ------------------------------------------------------------------ basics (float RGB in 0..1, masks HxW)
@@ -368,6 +370,12 @@ PAL = {
     "lyrics-backdrop":{"ground": ("#5a1f5a", "#2a1f6a", "#140a20", "#6a2a7a"), "art": ("#ffd1f0", "#8b3fe0", "#ff8fb8", "#f5d0fe")},
     "queue-tools":    {"ground": ("#1f2f6e", "#4a2a78", "#0c1230", "#2a3a8a"), "art": ("#93c5fd", "#4f46e5", "#a78bfa", "#bfdbfe")},
     "up-next":        {"ground": ("#3a2070", "#6a2a4a", "#140f2a", "#4a2a6a"), "art": ("#fbcfe8", "#7c3aed", "#fda4af", "#ddd6fe")},
+    "queue-clock":    {"ground": ("#1f3a6e", "#2a5a7a", "#0c1230", "#2a2a8a"), "art": ("#7dd3fc", "#2563eb", "#a5f3fc", "#c4b5fd")},
+    "share-card":     {"ground": ("#4a1f5a", "#7a2a3a", "#160f30", "#5a2a6a"), "art": ("#ffd1a8", "#7c3aed", "#ff7a59", "#c4b5fd")},
+    "lyrics-nudge":   {"ground": ("#1f4a5a", "#2a3f7a", "#0a1a2a", "#2a5a6a"), "art": ("#a5f3fc", "#0e7490", "#67e8f9", "#c4b5fd")},
+    "rediscover":     {"ground": ("#5a2f1f", "#7a3a2a", "#1a0f18", "#5a2a4a"), "art": ("#ffd1a8", "#b45309", "#fb923c", "#fda4af")},
+    "theme-editor":   {"ground": ("#4a1f7a", "#6a2a6a", "#140f30", "#5a2a8a"), "art": ("#e9d5ff", "#7c3aed", "#f0abfc", "#fbbf24")},
+    "persona-packs":  {"ground": ("#2a1f5a", "#6a2a3a", "#100a20", "#4a2a6a"), "art": ("#fde68a", "#b45309", "#fb7185", "#c4b5fd")},
 }
 
 
@@ -1040,6 +1048,249 @@ COVERS.update({"radio": cover_radio, "focus": cover_focus, "on-repeat": cover_on
                "cover-ring": cover_ring, "lyrics-backdrop": cover_lyrics_backdrop, "queue-tools": cover_queue_tools, "up-next": cover_up_next})
 
 
+# ------------------------------------------------------------------ 0.6.9 covers
+
+def share_glyph(cx, cy, r):
+    """The share mark: a box open at the top, an arrow coming out of it."""
+    s = r * 0.10
+    box = mask(W, H, stroke([(cx - r * 0.52, cy - r * 0.12), (cx - r * 0.52, cy + r * 0.58),
+                             (cx + r * 0.52, cy + r * 0.58), (cx + r * 0.52, cy - r * 0.12)], s))
+    shaft = mask(W, H, stroke([(cx, cy + r * 0.30), (cx, cy - r * 0.55)], s))
+    head = mask(W, H, polygon([(cx, cy - r * 0.82), (cx - r * 0.30, cy - r * 0.40), (cx + r * 0.30, cy - r * 0.40)]))
+    return np.maximum.reduce([box, shaft, head])
+
+
+def mic_glyph(cx, cy, r):
+    cap = mask(W, H, rrect(cx - r * 0.30, cy - r * 0.82, r * 0.60, r * 0.96, r * 0.30))
+    stand = mask(W, H, stroke([(cx, cy + r * 0.14), (cx, cy + r * 0.60)], r * 0.11))
+    base = mask(W, H, stroke([(cx - r * 0.30, cy + r * 0.60), (cx + r * 0.30, cy + r * 0.60)], r * 0.11))
+    return np.maximum.reduce([cap, stand, base])
+
+
+def cover_queue_clock():
+    p = PAL["queue-clock"]
+    img = ground(p, 40)
+    img, (sx, sy, sw, sh) = phone(img, W * 0.40, H * 0.52, H * 0.92, 40)
+    cx = sx + sw / 2
+    s = sw * 0.80
+    top = sy + sh * 0.13
+    img, _ = sleeve(img, cx - s / 2, top, s, p["art"], 41)
+    img = bar(img, sx + sw * 0.10, top + s + sh * 0.055, sw * 0.50, sh * 0.024, 0.85)
+    img = bar(img, sx + sw * 0.10, top + s + sh * 0.105, sw * 0.32, sh * 0.018, 0.40)
+    img = bar(img, sx + sw * 0.10, sy + sh * 0.735, sw * 0.80, sh * 0.010, 0.35)
+    img = bar(img, sx + sw * 0.10, sy + sh * 0.735, sw * 0.46, sh * 0.010, 0.95)
+    img = controls(img, cx, sy + sh * 0.855, sw * 0.27, sh * 0.038)
+
+    # the pill over the cover's top corner: a clock, the song count, ≈ the time
+    pw, ph = sw * 0.58, sh * 0.085
+    px, py = cx + s / 2 - pw * 0.80, top + s * 0.035
+    img, pillm = glass_card(img, px, py, pw, ph, ph * 0.5, tint="#a5f3fc", amount=0.22, frost=12, shadow_op=0.55)
+    img = over(img, hexc("#081420"), pillm * 0.50)
+    img = over(img, WHITE, inner_edge(pillm, 1.5, 0.28))
+    ccx, ccy, cr = px + ph * 0.52, py + ph * 0.5, ph * 0.29
+    img = over(img, WHITE, mask(W, H, stroke(arc_pts(ccx, ccy, cr, 0, 360, 60), ph * 0.055)) * 0.85)
+    img = over(img, WHITE, mask(W, H, stroke([(ccx, ccy), (ccx, ccy - cr * 0.55)], ph * 0.05)) * 0.85)
+    img = over(img, WHITE, mask(W, H, stroke([(ccx, ccy), (ccx + cr * 0.42, ccy + cr * 0.10)], ph * 0.05)) * 0.85)
+    img = bar(img, px + pw * 0.24, py + ph * 0.34, pw * 0.16, ph * 0.15, 0.90)
+    img = sphere(img, px + pw * 0.45, py + ph * 0.5, ph * 0.055, "#e0f7ff")
+    img = bar(img, px + pw * 0.50, py + ph * 0.33, pw * 0.34, ph * 0.17, 0.95, glow="#7dd3fc")
+
+    # tap it and the next three arrive in a card beside the phone
+    bx, by, bw, bh = W * 0.64, H * 0.235, W * 0.295, H * 0.53
+    img, _ = glass_card(img, bx, by, bw, bh, 24, tint="#dbeafe", amount=0.10, frost=24, shadow_op=0.6)
+    img = bar(img, bx + bw * 0.09, by + bh * 0.09, bw * 0.34, bh * 0.032, 0.75)
+    img = bar(img, bx + bw * 0.09, by + bh * 0.155, bw * 0.56, bh * 0.060, 0.95, glow="#a5f3fc")
+    pals = [p["art"], ("#c4b5fd", "#3d2b78", "#7dd3fc", "#a5f3fc"), ("#fda4af", "#5a2a6a", "#ffd1a8", "#c4b5fd")]
+    for i in range(3):
+        ry = by + bh * (0.30 + i * 0.21)
+        sz = bh * 0.155
+        img, _ = sleeve(img, bx + bw * 0.09, ry, sz, pals[i], 42 + i, shadow_op=0.35, radius=sz * 0.12)
+        img = bar(img, bx + bw * 0.09 + sz * 1.30, ry + sz * 0.12, bw * (0.48 if i == 0 else 0.36), sz * 0.17, 0.85 if i == 0 else 0.55)
+        img = bar(img, bx + bw * 0.09 + sz * 1.30, ry + sz * 0.55, bw * 0.22, sz * 0.14, 0.35)
+    link = mask(W, H, stroke([(px + pw * 0.98, py + ph * 0.5), (bx, by + bh * 0.14)], H * 0.0045))
+    img = over(img, hexc("#a5f3fc"), blur(link, 3) * 0.45)
+    return img
+
+
+def cover_share_card():
+    p = PAL["share-card"]
+    img = ground(p, 42)
+    ch = H * 0.78
+    cw = ch * 0.80
+    x, y = W * 0.35 - cw / 2, H * 0.5 - ch / 2 + H * 0.01
+
+    # two cards behind it, as if the sheet has already fanned them out
+    for dx, dy, op in ((W * 0.035, -H * 0.025, 0.35), (W * 0.070, -H * 0.050, 0.18)):
+        m = mask(W, H, rrect(x + dx, y + dy, cw, ch, 30))
+        img = over(img, hexc("#ffd1a8"), m * op * 0.35)
+        img = over(img, WHITE, inner_edge(m, 1.5, 0.25) * op)
+
+    img, cm = glass_card(img, x, y, cw, ch, 30, tint="#ffe6d5", amount=0.18, frost=26, shadow_op=0.75)
+    img = over(img, hexc("#20122a"), cm * 0.45)
+
+    # the song, in the card: cover, title, artist, position, Mirage's mark
+    pad = cw * 0.075
+    s = cw - pad * 2
+    img, _ = sleeve(img, x + pad, y + pad, s, p["art"], 43, shadow_op=0.6, radius=s * 0.045)
+    ty = y + pad + s + ch * 0.055
+    img = bar(img, x + pad, ty, cw * 0.62, ch * 0.035, 0.95)
+    img = bar(img, x + pad, ty + ch * 0.052, cw * 0.40, ch * 0.024, 0.45)
+    py = ty + ch * 0.115
+    img = bar(img, x + pad, py, cw - pad * 2, ch * 0.008, 0.22)
+    img = bar(img, x + pad, py, (cw - pad * 2) * 0.58, ch * 0.008, 0.95, color="#ff7a59", glow="#ff7a59")
+    my = y + ch - pad - ch * 0.020
+    img = sparkle(img, x + pad + ch * 0.018, my, ch * 0.020, "#ffd1a8")
+    img = bar(img, x + pad + ch * 0.055, my - ch * 0.008, cw * 0.26, ch * 0.014, 0.75)
+
+    # the share button, bright, at the card's top corner
+    hx, hy, hr = x + cw - cw * 0.02, y - ch * 0.015, H * 0.085
+    img = sphere(img, hx, hy, hr, "#fff4ec", glow="#ff9a6b")
+    img = over(img, hexc("#7a2a3a"), share_glyph(hx, hy, hr * 0.62) * 0.92)
+
+    # ...and where it goes: the sheet's destinations
+    px, py, pw, ph = W * 0.645, H * 0.30, W * 0.285, H * 0.44
+    img, _ = glass_card(img, px, py, pw, ph, 22, tint="#ffe6d5", amount=0.08, frost=22, shadow_op=0.55)
+    img = bar(img, px + pw * 0.10, py + ph * 0.10, pw * 0.34, ph * 0.05, 0.65)
+    for col, fy in (("#4ade80", 0.30), ("#7dd3fc", 0.50), ("#fbbf24", 0.70)):
+        img = sphere(img, px + pw * 0.17, py + ph * fy, ph * 0.075, col, glow=col)
+        img = bar(img, px + pw * 0.30, py + ph * fy - ph * 0.025, pw * 0.46, ph * 0.035, 0.75)
+        img = bar(img, px + pw * 0.30, py + ph * fy + ph * 0.025, pw * 0.28, ph * 0.025, 0.35)
+    return img
+
+
+def cover_lyrics_nudge():
+    p = PAL["lyrics-nudge"]
+    img = ground(p, 44)
+    # the line being sung, and its ghosts a nudge to either side
+    cx = W * 0.5
+    y = H * 0.28
+    for dx, op, th, w in ((W * 0.045, 0.14, 0.028, 0.42), (-W * 0.045, 0.14, 0.028, 0.42), (0, 1.0, 0.048, 0.56)):
+        lm = mask(W, H, rrect(cx - W * w / 2 + dx, y - H * th / 2, W * w, H * th, H * th / 2))
+        if op == 1.0:
+            img = over(img, hexc("#a5f3fc"), blur(lm, 18) * 0.6)
+        img = over(img, WHITE, lm * op)
+    img = bar(img, cx - W * 0.23 - W * 0.02, y + H * 0.115, W * 0.30, H * 0.030, 0.22)
+    img = bar(img, cx - W * 0.23 + W * 0.02, y + H * 0.115, W * 0.30, H * 0.030, 0.55)
+
+    # the nudge itself: a glass ruler with quarter-second ticks and a bright knob
+    pw, ph = W * 0.58, H * 0.13
+    px, py = cx - pw / 2, H * 0.58
+    img, _ = glass_card(img, px, py, pw, ph, ph * 0.5, tint="#a5f3fc", amount=0.16, frost=18, shadow_op=0.55)
+    for i in range(11):
+        tx = px + pw * (0.08 + i * 0.084)
+        tall = i % 2 == 0
+        img = bar(img, tx, py + ph * (0.30 if tall else 0.38), pw * 0.006, ph * (0.40 if tall else 0.24), 0.35 if tall else 0.20)
+    # the song's own timing sits at the middle; the knob is what you moved
+    img = bar(img, px + pw * 0.5, py + ph * 0.24, pw * 0.008, ph * 0.52, 0.70)
+    kx = px + pw * 0.62
+    img = sphere(img, kx, py + ph * 0.5, ph * 0.32, "#f0fdff", glow="#67e8f9")
+    img = sphere(img, kx, py + ph * 0.5, ph * 0.13, "#0e7490")
+    img = arrowhead(img, (px - W * 0.035, py + ph * 0.5), (-1, 0), H * 0.10, "#a5f3fc", "#f0fdff")
+    img = arrowhead(img, (px + pw + W * 0.035, py + ph * 0.5), (1, 0), H * 0.10, "#a5f3fc", "#f0fdff")
+    return img
+
+
+def cover_rediscover():
+    p = PAL["rediscover"]
+    img = ground(p, 46)
+    # the crate you left them in
+    cw0, ch0 = W * 0.34, H * 0.22
+    x0, y0 = W * 0.24 - cw0 / 2, H * 0.66
+    crate_pals = [p["art"], ("#c4b5fd", "#5b21b6", "#f0abfc", "#ffd1a8"), ("#7dd3fc", "#1e3a8a", "#a5f3fc", "#c4b5fd")]
+    for i, (ang, dx) in enumerate(((-8, 0.30), (5, 0.16), (12, 0.04))):
+        s = H * 0.32
+        sx0 = x0 + cw0 * (0.18 + i * 0.28) - s / 2 + cw0 * dx
+        img, _ = sleeve(img, sx0, y0 - s * 0.80, s, crate_pals[i], 60 + i, angle=ang, shadow_op=0.4)
+    img, _ = glass_card(img, x0, y0, cw0, ch0, 18, tint="#ffd1a8", amount=0.16, frost=10, shadow_op=0.6)
+    img = bar(img, x0 + cw0 * 0.05, y0 + ch0 * 0.08, cw0 * 0.90, ch0 * 0.035, 0.20)
+    img = bar(img, x0 + cw0 * 0.05, y0 + ch0 * 0.38, cw0 * 0.90, ch0 * 0.025, 0.10)
+    img = bar(img, x0 + cw0 * 0.05, y0 + ch0 * 0.72, cw0 * 0.90, ch0 * 0.025, 0.07)
+
+    # the one that comes back out: lit, larger, a little above the crate
+    s = H * 0.52
+    sx, sy = W * 0.56, H * 0.18
+    img = over(img, hexc("#ffb35c"), blur(mask(W, H, rrect(sx, sy, s, s, s * 0.06)), 30) * 0.35)
+    img, _ = sleeve(img, sx, sy, s, p["art"], 64, angle=4, shadow_op=0.65)
+    # the way back: an arc arrow around it
+    acx, acy = sx + s / 2, sy + s / 2
+    r = s * 0.68
+    img, _ = tube(img, arc_pts(acx, acy, r, 130, 380, 110), H * 0.018, "#ffd1a8", "#fff4e6", shadow_op=0.4)
+    tip = (acx + r * math.cos(math.radians(20)), acy + r * math.sin(math.radians(20)))
+    img = arrowhead(img, tip, (-math.sin(math.radians(20)), math.cos(math.radians(20))), H * 0.085, "#ffd1a8", "#fff4e6")
+    # dust off the sleeve
+    for dx, dy, rr in ((0.78, 0.20, 0.010), (0.88, 0.34, 0.007), (0.72, 0.84, 0.008), (0.24, 0.34, 0.006)):
+        img = sphere(img, W * dx, H * dy, H * rr, "#ffe6c8", glow="#ffb35c")
+    return img
+
+
+def cover_theme_editor():
+    p = PAL["theme-editor"]
+    img = ground(p, 48)
+    # the theme, as the page will wear it
+    px, py, pw, ph = W * 0.14, H * 0.13, W * 0.28, H * 0.74
+    pm = mask(W, H, rrect(px, py, pw, ph, 26))
+    wash = mesh(W, H, hexc("#2a1244"), [(0.18, 0.12, 0.85, "#7c3aed", 0.85), (0.92, 0.88, 0.75, "#f0abfc", 0.65),
+                                        (0.85, 0.10, 0.45, "#fbbf24", 0.40)], soften=26)
+    img = shadow(img, pm, 26, 0.7, dy=16)
+    img = over(img, wash, pm)
+    img = over(img, WHITE, inner_edge(pm, 2.2, 0.35))
+    cx = px + pw / 2
+    s = pw * 0.62
+    img, _ = sleeve(img, cx - s / 2, py + ph * 0.15, s, p["art"], 66, shadow_op=0.55, radius=s * 0.06)
+    img = bar(img, px + pw * 0.12, py + ph * 0.54, pw * 0.46, ph * 0.022, 0.90)
+    img = bar(img, px + pw * 0.12, py + ph * 0.585, pw * 0.30, ph * 0.016, 0.45)
+    img = bar(img, px + pw * 0.12, py + ph * 0.66, pw * 0.76, ph * 0.008, 0.30)
+    img = bar(img, px + pw * 0.12, py + ph * 0.66, pw * 0.48, ph * 0.008, 0.95, color="#f0abfc", glow="#f0abfc")
+    img = bar(img, px + pw * 0.12, py + ph * 0.75, pw * 0.30, ph * 0.055, 1.0, color="#f0abfc", glow="#f0abfc")
+    img = bar(img, px + pw * 0.48, py + ph * 0.75, pw * 0.30, ph * 0.055, 0.25)
+    img = bar(img, px + pw * 0.12, py + ph * 0.86, pw * 0.76, ph * 0.012, 0.18)
+
+    # the editor: swatches and the sliders that make them
+    ex, ey, ew, eh = W * 0.50, H * 0.16, W * 0.38, H * 0.68
+    img, _ = glass_card(img, ex, ey, ew, eh, 24, tint="#e9d5ff", amount=0.10, frost=24, shadow_op=0.65)
+    img = bar(img, ex + ew * 0.09, ey + eh * 0.09, ew * 0.30, eh * 0.032, 0.70)
+    swatches = ("#f0abfc", "#a78bfa", "#fbbf24", "#e9d5ff")
+    for i, col in enumerate(swatches):
+        sx = ex + ew * (0.14 + i * 0.17)
+        img = sphere(img, sx, ey + eh * 0.24, eh * 0.055, col, glow=col if i == 0 else None)
+    img = over(img, WHITE, mask(W, H, stroke(arc_pts(ex + ew * 0.14, ey + eh * 0.24, eh * 0.075, 0, 360, 50), 3.0)) * 0.70)
+    for i, (col, f) in enumerate((("#f0abfc", 0.62), ("#a78bfa", 0.38), ("#fbbf24", 0.74))):
+        ry = ey + eh * (0.42 + i * 0.16)
+        img = bar(img, ex + ew * 0.10, ry, ew * 0.80, eh * 0.010, 0.18)
+        img = bar(img, ex + ew * 0.10, ry, ew * 0.80 * f, eh * 0.010, 0.95, color=col, glow=col)
+        img = sphere(img, ex + ew * 0.10 + ew * 0.80 * f, ry, eh * 0.028, "#fff4ff", glow=col)
+    # the JSON it makes, hinted as a small tag
+    img = bar(img, ex + ew * 0.10, ey + eh * 0.87, ew * 0.16, eh * 0.010, 0.35)
+    img = bar(img, ex + ew * 0.31, ey + eh * 0.87, ew * 0.22, eh * 0.010, 0.18)
+    return img
+
+
+def cover_persona_packs():
+    p = PAL["persona-packs"]
+    img = ground(p, 50)
+    cx, cy, r = W * 0.5, H * 0.54, H * 0.155
+    cols = (("#fbbf24", 0.66), ("#fb7185", 0.78), ("#c4b5fd", 1.0), ("#7dd3fc", 0.78), ("#fde68a", 0.66))
+    for i, (col, sc) in enumerate(cols):
+        if i == 2:
+            continue
+        x = cx + (i - 2) * W * 0.155
+        y = cy + abs(i - 2) * H * 0.045
+        img = sphere(img, x, y, r * sc * 0.95, col, glow=col if abs(i - 2) == 1 else None)
+        img = over(img, hexc("#1b1640"), mic_glyph(x, y, r * sc * 0.62) * 0.85)
+    # the host in front, lit, its voice carrying
+    img = sphere(img, cx, cy, r * 1.18, "#c4b5fd", glow="#a78bfa")
+    img = over(img, hexc("#241a4a"), mic_glyph(cx, cy, r * 0.66) * 0.90)
+    for rr, op in ((r * 1.55, 0.55), (r * 1.85, 0.28)):
+        for a0, a1 in ((-52, 52), (128, 232)):
+            arc = mask(W, H, stroke(arc_pts(cx, cy, rr, a0, a1, 40), H * 0.012))
+            img = over(img, hexc("#fde68a"), arc * op)
+    return img
+
+
+COVERS.update({"queue-clock": cover_queue_clock, "share-card": cover_share_card, "lyrics-nudge": cover_lyrics_nudge,
+               "rediscover": cover_rediscover, "theme-editor": cover_theme_editor, "persona-packs": cover_persona_packs})
+
+
 def glyph_066(addon, n):
     u = n / 12
     if addon == "radio":
@@ -1090,6 +1341,41 @@ def glyph_066(addon, n):
     return None
 
 
+def glyph_069(addon, n):
+    u = n / 12
+    if addon == "queue-clock":
+        ring = mask(n, n, stroke(arc_pts(6 * u, 6.2 * u, 3.7 * u, 0, 360, 80), 0.85 * u))
+        hands = np.maximum(mask(n, n, stroke([(6 * u, 6.2 * u), (6 * u, 3.9 * u)], 0.75 * u)),
+                           mask(n, n, stroke([(6 * u, 6.2 * u), (8.1 * u, 7.0 * u)], 0.75 * u)))
+        return np.maximum(ring, hands)
+    if addon == "share-card":
+        return share_glyph(6 * u, 6.4 * u, 4.2 * u)
+    if addon == "lyrics-nudge":
+        top = mask(n, n, rrect(2.0 * u, 3.0 * u, 5.2 * u, 1.0 * u, 0.5 * u))
+        bottom = mask(n, n, rrect(4.8 * u, 4.8 * u, 5.2 * u, 1.0 * u, 0.5 * u))
+        track = mask(n, n, rrect(1.6 * u, 7.6 * u, 8.8 * u, 0.7 * u, 0.35 * u)) * 0.55
+        knob = mask(n, n, ellipse(7.2 * u, 7.95 * u, 1.05 * u))
+        return np.maximum.reduce([top, bottom, track, knob])
+    if addon == "rediscover":
+        ring = mask(n, n, stroke(arc_pts(6 * u, 6 * u, 3.6 * u, -60, 240, 70), 0.9 * u))
+        tip = (6 * u + 3.6 * u * math.cos(math.radians(-60)), 6 * u + 3.6 * u * math.sin(math.radians(-60)))
+        head = mask(n, n, polygon([(tip[0] + 1.4 * u, tip[1] + 0.7 * u), (tip[0] - 0.9 * u, tip[1] - 1.0 * u), (tip[0] - 0.2 * u, tip[1] + 1.5 * u)]))
+        cov = mask(n, n, rrect(4.2 * u, 4.2 * u, 3.6 * u, 3.6 * u, 0.5 * u))
+        return np.maximum.reduce([ring, head, cov])
+    if addon == "theme-editor":
+        m = np.zeros((n, n), np.float32)
+        for yy, f in ((3.4, 0.62), (6.0, 0.34), (8.6, 0.76)):
+            m = np.maximum(m, mask(n, n, rrect(1.8 * u, yy * u, 8.4 * u, 0.7 * u, 0.35 * u)) * 0.5)
+            m = np.maximum(m, mask(n, n, rrect(1.8 * u, yy * u, 8.4 * f * u, 0.7 * u, 0.35 * u)))
+            m = np.maximum(m, mask(n, n, ellipse((1.8 + 8.4 * f) * u, (yy + 0.35) * u, 1.0 * u)))
+        return m
+    if addon == "persona-packs":
+        arcs = np.maximum(mask(n, n, stroke(arc_pts(6 * u, 6.2 * u, 4.7 * u, -45, 45, 30), 0.7 * u)),
+                          mask(n, n, stroke(arc_pts(6 * u, 6.2 * u, 4.7 * u, 135, 225, 30), 0.7 * u)))
+        return np.maximum(mic_glyph(6 * u, 6.2 * u, 3.6 * u), arcs)
+    return None
+
+
 def render_cover(addon):
     img = COVERS[addon]()
     return to_image(finish(img, 100 + IDS.index(addon)))
@@ -1129,6 +1415,8 @@ def render_icon(addon):
 
 def glyph_mask(addon, n):
     u = n / 12
+    if addon in NEW_069:
+        return glyph_069(addon, n)
     if addon in NEW_066:
         return glyph_066(addon, n)
     if addon == "vinyl":
@@ -1217,7 +1505,7 @@ def main():
         return
     if preview:
         # sheet.png: this release's new art; sheet-all.png: every cover and icon
-        make_sheet(os.path.join(preview, "sheet.png"), NEW_066, covers, icons)
+        make_sheet(os.path.join(preview, "sheet.png"), NEW_069, covers, icons)
         make_sheet(os.path.join(preview, "sheet-all.png"), IDS, covers, icons)
     with open(OUT_M, "w") as f:
         f.write("// Generated by scripts/mirage-art.py: the add-on covers (JPEG) and icons (PNG). Do not edit by hand.\n")

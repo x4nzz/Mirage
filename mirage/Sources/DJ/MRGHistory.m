@@ -410,6 +410,25 @@ NSArray<NSDictionary *> *MRGHistoryRecent(NSUInteger limit) {
     });
 }
 
+NSArray<NSDictionary *> *MRGHistoryTracksLeftBehind(NSUInteger plays, NSDate *before, NSUInteger limit) {
+    double cut = before ? before.timeIntervalSince1970 : 0;
+    return onQ(^id {
+        NSMutableArray *out = [NSMutableArray array];
+        for (NSDictionary *tr in [idx()[@"tracks"] allValues]) {
+            NSString *uri = tr[@"uri"];
+            if (![uri isKindOfClass:NSString.class] || ![uri hasPrefix:@"spotify:track:"]) continue;
+            if ([tr[@"plays"] unsignedIntegerValue] < plays) continue;
+            if (cut > 0 && [tr[@"last"] doubleValue] > cut) continue;
+            [out addObject:@{@"title": tr[@"title"] ?: @"", @"artist": tr[@"artist"] ?: @"", @"uri": uri,
+                             @"plays": tr[@"plays"] ?: @0, @"last": date(tr[@"last"]) ?: NSDate.distantPast}];
+        }
+        [out sortUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"plays" ascending:NO],
+                                    [NSSortDescriptor sortDescriptorWithKey:@"last" ascending:YES]]];
+        if (limit && out.count > limit) [out removeObjectsInRange:NSMakeRange(limit, out.count - limit)];
+        return out;
+    });
+}
+
 NSArray<NSDictionary *> *MRGHistoryYears(void) {
     return onQ(^id {
         NSMutableArray *out = [NSMutableArray array];

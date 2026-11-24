@@ -365,6 +365,17 @@ static void removeTheme(void) {
     MRGDJLog(@"themes: removed %@", name ?: @"theme");
 }
 
+NSDictionary *MRGThemeValidated(NSDictionary *raw) { return validTheme(raw); }
+
+BOOL MRGThemeApply(NSDictionary *theme, BOOL useBackground) {
+    NSDictionary *checked = validTheme(theme);
+    if (!checked) return NO;
+    applyTheme(checked, useBackground);
+    return YES;
+}
+
+void MRGThemeRemoveApplied(void) { removeTheme(); }
+
 #pragma mark - preview
 
 @interface MRGThemePreview : UITableViewController

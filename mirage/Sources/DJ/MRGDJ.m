@@ -42,11 +42,13 @@ static NSArray<NSString *> *urisOf(NSArray *tracks) {
 #pragma mark - personas
 
 // name, blurb, style, default talk, words per line
+static NSArray<NSArray *> *sBuiltIn;
+static NSArray<NSArray *> *sPersonas;
+
 static NSArray<NSArray *> *personas(void) {
-    static NSArray *list;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        list = @[
+        sBuiltIn = @[
             @[@"Classic", @"Casual, witty, a little cheeky.",
               @"casual, witty, a little cheeky, confident, like a friend posting on X. Short and punchy, lowercase is fine, no hashtags, no emojis, never cringe.", @(MRGDJTalkEvery), @18],
             @[@"Chill radio host", @"Warm late-night host, relaxed and smooth.",
@@ -62,8 +64,34 @@ static NSArray<NSArray *> *personas(void) {
             @[@"Soft & soothing", @"Gentle, warm and calm, close to the mic.",
               @"a soft, soothing, warm host: gentle, calm, caring and reassuring, unhurried and intimate, like someone talking to you quietly late at night. Short tender lines in simple words; no hype, no slang overload, no emojis.", @(MRGDJTalkFew), @16],
         ];
+        sPersonas = sBuiltIn;
     });
-    return list;
+    return sPersonas ?: @[];
+}
+
+// A pack's personas come after the built-in seven, so a choice already made keeps its index. Handing over a new pack
+// (or nil) rebuilds the list from the seven plus that pack and nothing else, so turning the pack off leaves no host
+// behind; a saved choice that was one of its indices falls back to Classic. A malformed row is dropped: the DJ indexes
+// every field it keeps.
+void MRGDJSetPackPersonas(NSArray<NSArray *> *list) {
+    (void)personas();
+    NSMutableArray *all = [sBuiltIn mutableCopy];
+    for (id item in [list isKindOfClass:NSArray.class] ? list : @[]) {
+        if (![item isKindOfClass:NSArray.class] || [item count] < 5) continue;
+        NSArray *row = item;
+        NSString *name = row[0], *blurb = row[1], *style = row[2];
+        id talk = row[3], words = row[4];
+        if (![name isKindOfClass:NSString.class] || !name.length) continue;
+        if (![blurb isKindOfClass:NSString.class] || !blurb.length) continue;
+        if (![style isKindOfClass:NSString.class] || style.length < 20) continue;
+        if (![talk isKindOfClass:NSNumber.class] || ![words isKindOfClass:NSNumber.class]) continue;
+        BOOL dupe = NO;
+        for (NSArray *have in all) if ([have[0] isKindOfClass:NSString.class] && [have[0] isEqualToString:name]) { dupe = YES; break; }
+        if (!dupe) [all addObject:row];
+    }
+    sPersonas = [all copy];
+    NSInteger chosen = [V(@"mirage.dj.persona", @0) integerValue];
+    if (chosen < 0 || chosen >= (NSInteger)sPersonas.count) [D() setInteger:0 forKey:@"mirage.dj.persona"];
 }
 
 // Not [personas() valueForKey:@"firstObject"]: on an array of arrays KVC maps into each inner array too and asks its

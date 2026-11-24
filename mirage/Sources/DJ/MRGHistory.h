@@ -32,6 +32,10 @@ NSArray<NSDictionary *> *MRGHistoryTopArtists(NSString *year, NSUInteger limit);
 NSArray<NSDictionary *> *MRGHistoryTopTracks(NSString *year, NSUInteger limit);
 // The last plays recorded (live and imported), newest first: title, artist, uri, at (NSDate), ms.
 NSArray<NSDictionary *> *MRGHistoryRecent(NSUInteger limit);
+// 0.6.9, for Rediscover: tracks with a spotify: URI from the whole index (imported history included) played at
+// least `plays` times and not since `before` (nil: any time), most played first then longest unheard:
+// title, artist, uri, plays, last (NSDate).
+NSArray<NSDictionary *> *MRGHistoryTracksLeftBehind(NSUInteger plays, NSDate *before, NSUInteger limit);
 // Minutes and plays per year: year, plays, minutes.
 NSArray<NSDictionary *> *MRGHistoryYears(void);
 // The listener's taste for the DJ: onRepeat [{title, artist, uri, plays}] (last 28 days), recentArtists [names],

@@ -69,6 +69,10 @@ NSArray<NSString *> *MRGDJPersonaNames(void);       // "Classic", "Chill radio h
 NSArray<NSString *> *MRGDJPersonaBlurbs(void);
 NSInteger MRGDJPersona(void);
 void MRGDJSetPersona(NSInteger i);
+// 0.6.9: a pack's personas (each: name, blurb, style, default talk, words per line) are appended after the built-in
+// seven, so an index already chosen never moves. Handing over nil puts the seven back and moves a saved pack choice
+// to Classic. Names already there are skipped, and a malformed row is dropped.
+void MRGDJSetPackPersonas(NSArray<NSArray *> *list);
 typedef NS_ENUM(NSInteger, MRGDJTalk) { MRGDJTalkAuto = 0, MRGDJTalkEvery = 1, MRGDJTalkFew = 2, MRGDJTalkSwitches = 3 };
 MRGDJTalk MRGDJTalkSetting(void);                  // Auto follows the persona
 void MRGDJSetTalkSetting(MRGDJTalk t);

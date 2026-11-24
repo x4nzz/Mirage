@@ -109,6 +109,64 @@ Every theme in that file is checked (only the known keys, colors as `#RRGGBB`, n
 doesn't pass is dropped. **Download theme list** turns the fetch off. Off, or a fetch that fails, shows the
 bundled catalog and says so.
 
+## 0.6.9: six more add-ons, a shop list that matches the build
+
+Six new add-ons (all off by default, each with its own shop art, icon and battery line):
+
+| Add-on | Where it shows | Its settings |
+|---|---|---|
+| **Queue clock** (Now Playing) | a glass pill on the cover's top-right; tap for the breakdown | Pill on the cover |
+| **Share card** (Now Playing) | a share button on the cover's top-left | Button on the cover, On the card (Just the song / Position too), Mirage wordmark |
+| **Lyrics nudge** (Now Playing) | its page, and the lines it shifts | its page: Lines later / earlier, Reset this song, shifted songs |
+| **Rediscover** (Library) | its page | Played at least, Not played for, Play all, Shuffle them, Save as a playlist |
+| **Theme editor** (Look) | its page | Name, accent, glass tint, page colors, dynamic colors, preview, Apply, Share the JSON |
+| **Persona packs** (AI DJ) | its page and AI DJ → Vibe | the host list, Hear the host you picked |
+
+- **Queue clock** reads Spotify's own queue once per song and adds up what is left after this one. Lengths are
+  learned from songs the player has reported here; a song it has never played counts at the median length it
+  knows, and the pill says ≈ while any of them is a guess. Tap for the song count, the time, the next three and
+  how many lengths are known. Nothing runs on a timer: one read per song, at most one every 15 seconds.
+- **Share card** draws a 1080×1350 card of the song on the phone: the cover in glass, the title and artist, the
+  position (or not, your choice) and Mirage's mark. It is Mirage's design, not a screenshot, so Spotify's chrome
+  never comes along. Nothing leaves the phone until the share sheet is used, and no key is involved.
+- **Lyrics nudge** keeps one shift per song, by URI, and applies it where Mirage draws the lines itself: Pop-up
+  lyrics and Lyrics backdrop. Lines later / earlier move it a quarter second a tap, five seconds at most; a
+  shifted song can be forgotten by swiping it. Vitrine's own lyrics view keeps its timing.
+- **Rediscover** lists songs played at least twice (or three or five times), not played for months, most played
+  first. It is built only from Mirage's own history on this phone plus any Spotify history you imported. The
+  Web API's `/me/tracks` answers 404 to the app's token, so "saved but never played" is not something Mirage can
+  honestly show.
+- **Theme editor** makes a theme in the app and previews it on the page: name, accent, glass tint, background,
+  text and secondary text, and whether dynamic colors may take the accent. It is checked by the same rules as a
+  fetched theme and applied through the theme engine, then exported as the exact JSON shape
+  `addons/themes/catalog.json` uses.
+- **Persona packs** adds five hosts after the built-in seven: Late-night FM, Deadpan critic, Club MC, Film-nerd
+  friend and Radio veteran. They keep your voice, speed and warmth, and a sample line speaks in the current voice
+  when you ask. Turning the pack off puts the seven back; a saved pack choice falls to Classic.
+- **The shop list** now matches the build: `addons/index.json` and `kBundledIndex` list all 21 add-ons this
+  build registers (they listed 7), with corrected versions (Vinyl 1.2, Pop-up lyrics 2.0, Lyrics backdrop 2.0),
+  the real `min_mirage` for the 0.6.6–0.6.8 add-ons, and a 1200×675 preview for every entry. The shop still lets
+  each build describe itself, so an older fetched list can't hide a feature this one carries.
+
+Battery: all six are **Low**. Queue clock reads the queue once per song (at most one read every 15 seconds), Share
+card draws only on a tap, Lyrics nudge reads one number where the lines already tick, Rediscover builds its list
+when the page opens, Theme editor draws its preview only while the page is open, and Persona packs runs nothing
+until the DJ talks.
+
+Limits, honestly:
+
+- Queue clock's time is an estimate. On a queue of songs this phone has never played, it can be off by a couple
+  of minutes; the ≈ stays until every song is known.
+- Share card is Mirage's own card. It doesn't carry lyrics, Canvas or the Spotify logo.
+- Lyrics nudge moves Mirage's own lines only. If a source's timing is wrong for a different reason (the wrong
+  song's lyrics, say), a shift won't fix it.
+- Rediscover is as old as your history here. A fresh install starts empty and fills over months; imported Spotify
+  history can fill it at once. It can only play what the history can name, so the extended export's track URIs
+  count and the shorter Account data export's plays do not (those still count elsewhere in the DJ).
+- Theme editor's background is the flat wash the catalog's color themes use. A picture behind everything is a
+  Background, picked there.
+- Persona packs change how the DJ talks, not how picks are made.
+
 ## 0.6.8: the ultimate DJ, covers that stay put, add-ons that work
 
 - **AI DJ.**

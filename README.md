@@ -45,6 +45,12 @@ Step by step: [docs/mirage/INSTALL.md](docs/mirage/INSTALL.md) · Building: [doc
 | Lyrics backdrop | The cover moves beside the title; big synced lyrics take its place. |
 | Queue tools | Reorder the real queue, Play next, queue after the album. |
 | Up Next | The next songs on the cover. |
+| Queue clock | Songs and time left in the queue, on the cover; tap for what's next. |
+| Share card | A 1080×1350 card of the song, drawn on the phone, ready to share. |
+| Lyrics nudge | Move a song's synced lines a quarter second at a time, and keep it. |
+| Rediscover | Songs you loved and left behind, from your own history. |
+| Theme editor | Make a theme in the app, preview it, apply it, export it. |
+| Persona packs | Five more hosts for the AI DJ, after the built-in seven. |
 
 Details and settings: [docs/mirage/ADDONS.md](docs/mirage/ADDONS.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 Vitrine's own docs: [docs/tweaks.md](docs/tweaks.md).

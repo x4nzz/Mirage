@@ -33,6 +33,12 @@ Turn them on in **Mirage → Add-on Shop**. An add-on's settings show only while
 | More like this | Songs like what's playing, queued or saved as a playlist | Low |
 | On repeat | Recently played and this week's most played, from your history | Low |
 | Queue tools | Reorder the queue, Play next, or queue after this album | Low |
+| Queue clock | Songs and time left in the queue, on the cover; tap for what's next | Low |
+| Share card | A 1080×1350 card of the song, drawn on the phone, ready to share | Low |
+| Lyrics nudge | Move a song's synced lines a quarter second at a time, and keep it | Low |
+| Rediscover | Songs you played again and again, then left alone | Low |
+| Theme editor | Make a theme in the app, preview it, apply it, export it | Low |
+| Persona packs | Five more hosts for the AI DJ, after the built-in seven | Low |
 | Playlist tools | Sort, remove duplicates, or save a shuffled copy, with undo | Low |
 
 What's new in each version, and how to write an add-on: [ADDONS.md](ADDONS.md).
