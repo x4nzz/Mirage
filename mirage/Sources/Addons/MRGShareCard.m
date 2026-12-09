@@ -209,17 +209,15 @@ static UIImage *renderCard(NSDictionary *now, UIImage *art, NSInteger accentRGB,
 static void applyCover(UIView *tilt) {
     MRGShareButton *b = objc_getAssociatedObject(tilt, &kButtonKey);
     BOOL on = MRGAddonInstalled(kAddon) && showsButton();
-    if (!on) { [b removeFromSuperview]; return; }
+    if (!on) { MRGNowOfferSlot(MRGNowSlotCoverTopLeft, kAddon, b, nil); return; }
     UIView *cover = MRGNowCoverIn(tilt);
     if (!cover) return;
     if (!b) {
         b = [MRGShareButton make];
         objc_setAssociatedObject(tilt, &kButtonKey, b, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    if (b.superview != cover) [cover addSubview:b];
-    else if (cover.subviews.lastObject != b) [cover bringSubviewToFront:b];
-    // top-left of the cover: the corner opposite Queue clock's pill, and clear of the title row
-    b.frame = CGRectMake(10, 10, 34, 34);
+    // The kit puts it in the top-left slot, and takes it off while Vinyl or lyrics own the cover.
+    MRGNowOfferSlot(MRGNowSlotCoverTopLeft, kAddon, b, cover);
 }
 
 @interface MRGShareCardAddon : NSObject <MRGAddon>
@@ -234,7 +232,7 @@ static void applyCover(UIView *tilt) {
 - (NSString *)addonBatteryNote { return @"Low: the card is drawn only when you tap it."; }
 - (NSArray<MRGAddonSetting *> *)addonSettings {
     MRGAddonSetting *button = [MRGAddonSetting toggle:@"button" title:@"Button on the cover" fallback:YES];
-    button.footer = MRGNowKitRunning() ? @"The top-left corner of the cover, opposite Queue clock's pill." : @"Off on this Spotify build (see About).";
+    button.footer = MRGNowKitRunning() ? @"The top-left corner of the cover. A record sleeve or lyrics on the cover move it off." : @"Off on this Spotify build (see About).";
     MRGAddonSetting *detail = [MRGAddonSetting picker:@"detail" title:@"On the card" options:@[@"Just the song", @"Position too"] values:@[@0, @1] fallback:@1];
     MRGAddonSetting *mark = [MRGAddonSetting toggle:@"mark" title:@"Mirage wordmark" fallback:YES];
     return @[button, detail, mark];

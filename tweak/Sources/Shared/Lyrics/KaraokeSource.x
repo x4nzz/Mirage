@@ -415,8 +415,18 @@ NSInteger SGKaraokePositionMs(void) {
     return (NSInteger)((state.isPaused ? state.positionAsOfTimestamp : state.position) * 1000);
 }
 
+// Mirage registers its per-song nudge here. Null until that tweak loads, and a miss leaves the Delay alone.
+static NSInteger (*sg_extraDelay)(void);
+
+void SGKaraokeSetExtraDelay(NSInteger (*source)(void)) {
+    sg_extraDelay = source;
+}
+
 NSInteger SGKaraokeDelayMs(void) {
-    return SGInt(SGKeyLyricsDelay, 0);
+    NSInteger delay = SGInt(SGKeyLyricsDelay, 0);
+    NSInteger (*extra)(void) = sg_extraDelay;
+    if (extra) delay += extra();
+    return delay;
 }
 
 void SGKaraokeSeek(NSInteger ms) {

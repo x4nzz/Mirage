@@ -118,7 +118,8 @@ Shared:
                   transforms, kanji read the Japanese way in a song with kana (Romanise.m; checked on the simulator by
                   harness/lyrics' -romanise), and the Lyrics page's parts. Lines are kept in time order
                   whatever order a source lists them in. The Lyrics page's Delay (Timing, 0 to 1000 ms, either look)
-                  shows every line that much later than the song, for Bluetooth headphones: whatever times lines
+                  shows every line that much later than the song, for Bluetooth headphones. Mirage's per-song lyrics
+                  nudge is added to the same delay when that add-on is on. Whatever times lines
                   against the position takes it off first (the redesign's lyrics view and its word sweep, the lock
                   screen's line and artwork, the Live Activity, the native look's lyrics page for local files), and a
                   tap on a line seeks to its start plus the delay. Karaoke's audio, the scrubber and the lyrics preview

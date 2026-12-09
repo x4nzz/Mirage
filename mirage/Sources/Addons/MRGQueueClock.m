@@ -203,7 +203,7 @@ static NSString *pillText(MRGQueueEstimate e) {
 - (void)fetchNow:(void (^)(BOOL ok))after {
     MRGFetchQueue(^(NSArray *queued, NSArray *upNext, NSString *error) {
         if (upNext) { sUpNext = upNext; sLastFetch = CACurrentMediaTime(); }
-        if (after) after(upNext != nil); else [self refresh];
+        if (after) after(upNext != nil); else { [self refresh]; MRGNowRefreshSlots(); }
     });
 }
 @end
@@ -215,27 +215,25 @@ static void fetchQueue(void (^done)(void)) {
         if (upNext) sUpNext = upNext;
         sLastFetch = CACurrentMediaTime();
         if (done) done();
+        else MRGNowRefreshSlots();
     });
 }
 
 static void applyCover(UIView *tilt) {
     MRGQueueChip *chip = objc_getAssociatedObject(tilt, &kChipKey);
     BOOL on = MRGAddonInstalled(kAddon) && MRGAddonFlag(kAddon, @"pill", YES);
-    if (!on) { [chip removeFromSuperview]; return; }
+    if (!on) { MRGNowOfferSlot(MRGNowSlotCoverTopRight, kAddon, chip, nil); return; }
     UIView *cover = MRGNowCoverIn(tilt);
     if (!cover) return;
     if (!chip) {
         chip = [MRGQueueChip new];
         objc_setAssociatedObject(tilt, &kChipKey, chip, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    if (chip.superview != cover) [cover addSubview:chip];
     [chip refresh];
-    // top-right of the cover, 10 in, clear of the title row and of Up Next's row on the bottom
-    CGRect b = cover.bounds;
-    CGSize size = chip.bounds.size;
-    chip.frame = CGRectMake(b.size.width - size.width - 10, 10, size.width, size.height);
+    // The kit puts it in the top-right slot, clear of the foot row, and takes it off while the cover is owned.
+    MRGNowOfferSlot(MRGNowSlotCoverTopRight, kAddon, chip, cover);
     // one read per song and at most every 15 s: the state's up-next list can lag a beat behind the queue
-    if (!sUpNext || CACurrentMediaTime() - sLastFetch > 15) { sLastFetch = CACurrentMediaTime(); fetchQueue(^{ @try { [chip refresh]; } @catch (NSException *e) {} }); }
+    if (!sUpNext || CACurrentMediaTime() - sLastFetch > 15) { sLastFetch = CACurrentMediaTime(); fetchQueue(^{ @try { [chip refresh]; MRGNowRefreshSlots(); } @catch (NSException *e) {} }); }
 }
 
 @interface MRGQueueClockAddon : NSObject <MRGAddon>
@@ -250,7 +248,7 @@ static void applyCover(UIView *tilt) {
 - (NSString *)addonBatteryNote { return @"Low: one queue read per song, at most one every 15 s."; }
 - (NSArray<MRGAddonSetting *> *)addonSettings {
     MRGAddonSetting *pill = [MRGAddonSetting toggle:@"pill" title:@"Pill on the cover" fallback:YES];
-    pill.footer = @"The top-right corner of the cover. Off keeps the add-on and hides the pill. The lengths it learns stay on this phone.";
+    pill.footer = @"The top-right corner of the cover. A record sleeve or lyrics on the cover move it off. Off keeps the add-on and hides the pill. The lengths it learns stay on this phone.";
     return @[pill];
 }
 - (void)addonDidEnable { rememberNow(); fetchQueue(nil); }

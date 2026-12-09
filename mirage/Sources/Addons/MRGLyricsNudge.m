@@ -1,8 +1,8 @@
-// Add-on "Lyrics nudge" (Now Playing): Mirage's own synced lines, moved a quarter second at a time to sit on the
-// beat the file actually has. One shift per song, kept on this phone by URI, applied in Pop-up lyrics and Lyrics
-// backdrop (both read it through MRGLyricsNudgeMS). Its page lists the song that is on, an Earlier / Later pair and
-// Reset, then every song it holds a shift for, swipe to forget.
-// The shift is applied as position − shift, so "later" (a positive shift) makes the highlight wait.
+// Add-on "Lyrics nudge" (Now Playing): a song's synced lines, moved a quarter second at a time to sit on the
+// beat the file actually has. One shift per song, kept on this phone by URI. It is added to Vitrine's Delay
+// (SGKaraokeSetExtraDelay), and Pop-up lyrics and Lyrics backdrop read that same clock. Its page lists the song
+// that is on, an Earlier / Later pair and Reset, then every song it holds a shift for, swipe to forget.
+// Positive moves the lines later: the highlight waits.
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <math.h>
@@ -14,6 +14,7 @@
 #import "MRGLyricsNudge.h"
 #import "MRGSafe.h"
 #import "MRGDJLog.h"
+#import <dlfcn.h>
 
 static NSString *const kAddon = @"lyrics-nudge";
 static NSString *const kSongs = @"songs";
@@ -129,8 +130,15 @@ static void syncNow(void) {
 
 NSInteger MRGLyricsNudgeMS(void) {
     if (!MRGLyricsNudgeInstalled()) return 0;
-    syncNow();
+    // The lock screen reads the clock off the main thread. The playing song is synced on main.
+    if (NSThread.isMainThread) syncNow();
     return sNowMS;
+}
+
+// Vitrine adds this to its Delay. Both tweaks are loaded before the main queue runs; a miss is tried again there.
+static void attachLyricsClock(void) {
+    void (*set)(NSInteger (*)(void)) = (void (*)(NSInteger (*)(void)))dlsym(RTLD_DEFAULT, "SGKaraokeSetExtraDelay");
+    if (set) set(MRGLyricsNudgeMS);
 }
 
 #pragma mark - the page
@@ -184,7 +192,7 @@ NSInteger MRGLyricsNudgeMS(void) {
 }
 
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
-    if (s == 0) return @"Moves Mirage's own lines: Pop-up lyrics on Home, Lyrics backdrop on the player. A quarter second a tap, five seconds at most. Positive shifts hold the lines back; Vitrine's lyrics view is untouched.";
+    if (s == 0) return @"One clock for this song: Pop-up lyrics, Lyrics backdrop, Vitrine's lyrics, the lock screen and the Live Activity. A quarter second a tap, five seconds at most. Positive shifts hold the lines back. The Lyrics page's Delay is added on top.";
     if (s == 1) return _rows.count ? @"Swiping a song to the left forgets its shift." : nil;
     return nil;
 }
@@ -243,7 +251,7 @@ NSInteger MRGLyricsNudgeMS(void) {
         }
         c.textLabel.text = MRGLyricsNudgeInstalled() ? @"On" : @"Off — turn it on in the shop";
         c.textLabel.textColor = UIColor.secondaryLabelColor;
-        c.detailTextLabel.text = @"Vitrine's own lyrics view keeps its timing.";
+        c.detailTextLabel.text = @"On the same clock as Vitrine's lyrics.";
         c.detailTextLabel.textColor = UIColor.secondaryLabelColor;
         c.selectionStyle = UITableViewCellSelectionStyleNone;
         return c;
@@ -289,13 +297,23 @@ NSInteger MRGLyricsNudgeMS(void) {
 - (NSString *)addonName { return @"Lyrics nudge"; }
 - (NSString *)addonCategory { return @"Now Playing"; }
 - (NSString *)addonVersion { return @"1.0"; }
-- (NSString *)addonDescription { return @"Move a song's synced lines a quarter second at a time, and keep it that way."; }
+- (NSString *)addonDescription { return @"Move a song's synced lines a quarter second at a time. The same shift reaches Vitrine's lyrics, the lock screen and the Live Activity."; }
 - (NSInteger)addonBatteryImpact { return 0; }
 - (NSString *)addonBatteryNote { return @"Low: one number per song, read where the lines already tick."; }
 - (UIViewController *)addonSettingsController { return [MRGLyricsNudgePage new]; }
 - (NSArray<MRGAddonSetting *> *)addonSettings { return @[]; }
-- (void)addonDidEnable { sNowURI = nil; }
-- (void)addonDidDisable { sNowURI = nil; sNowMS = 0; [NSNotificationCenter.defaultCenter postNotificationName:MRGLyricsNudgeChangedNotification object:nil]; }
+- (void)addonDidEnable {
+    sNowURI = nil;
+    syncNow();
+    [NSUserDefaults.standardUserDefaults setObject:[songs() copy] forKey:storeKey()];
+}
+- (void)addonDidDisable {
+    sNowURI = nil;
+    sNowMS = 0;
+    [NSNotificationCenter.defaultCenter postNotificationName:MRGLyricsNudgeChangedNotification object:nil];
+    // The lock screen rebuilds its artwork when the delay it last read changes, and it hears that from defaults.
+    [NSUserDefaults.standardUserDefaults setObject:[songs() copy] forKey:storeKey()];
+}
 - (NSString *)addonSummary {
     NSUInteger count = MRGLyricsNudgeSongs().count;
     return count ? [NSString stringWithFormat:@"%lu song%@", (unsigned long)count, count == 1 ? @"" : @"s"] : @"None yet";
@@ -304,16 +322,20 @@ NSInteger MRGLyricsNudgeMS(void) {
 
 __attribute__((constructor)) static void MRGLyricsNudgeInit(void) {
     MRGAddonRegister([MRGLyricsNudgeAddon new]);
+    attachLyricsClock();
     dispatch_async(dispatch_get_main_queue(), ^{
+        attachLyricsClock();
         NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
         [nc addObserverForName:MRGPlayerTrackChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             if (!MRGLyricsNudgeInstalled()) return;
-            sNowURI = nil;      // read again on the next tick, for the new song
+            sNowURI = nil;      // the new song's shift, before the next line is chosen
+            syncNow();
             @try { MRGNowRelayout(); } @catch (NSException *e) {}
         }];
         [nc addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             if (!MRGLyricsNudgeInstalled()) return;
             sNowURI = nil;
+            syncNow();
             @try { MRGNowRelayout(); } @catch (NSException *e) {}
         }];
     });

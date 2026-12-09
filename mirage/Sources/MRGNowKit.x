@@ -55,11 +55,97 @@ static UIView *findTilt(UIView *v, int depth) {
     return nil;
 }
 
+#pragma mark - cover slots
+
+static const NSInteger kClaimCorners = 1;
+static const NSInteger kClaimFoot = 2;
+
+@interface MRGSlotRec : NSObject
+@property (nonatomic) MRGNowSlot slot;
+@property (nonatomic, copy) NSString *owner;
+@property (nonatomic, weak) UIView *view;
+@property (nonatomic, weak) UIView *cover;
+@end
+@implementation MRGSlotRec
+@end
+
+static NSMutableArray<MRGSlotRec *> *sSlots;
+static NSMutableDictionary<NSString *, NSNumber *> *sClaims;
+
+static BOOL claims(NSInteger bit) {
+    for (NSNumber *n in sClaims.allValues) if (n.integerValue & bit) return YES;
+    return NO;
+}
+
+BOOL MRGNowSlotOpen(MRGNowSlot slot) {
+    return slot == MRGNowSlotCoverFoot ? !claims(kClaimFoot) : !claims(kClaimCorners);
+}
+
+static void layoutSlots(void) {
+    for (NSInteger i = (NSInteger)sSlots.count - 1; i >= 0; i--) {
+        MRGSlotRec *r = sSlots[i];
+        UIView *view = r.view, *cover = r.cover;
+        if (!view || !cover) { [view removeFromSuperview]; [sSlots removeObjectAtIndex:i]; continue; }
+        if (!MRGNowSlotOpen(r.slot)) { [view removeFromSuperview]; continue; }
+        if (view.superview != cover) [cover addSubview:view];
+        CGSize size = view.bounds.size;
+        CGRect b = cover.bounds;
+        CGRect f;
+        if (r.slot == MRGNowSlotCoverTopLeft) {
+            if (size.width < 1 || size.height < 1) size = CGSizeMake(34, 34);
+            f = CGRectMake(10, 10, size.width, size.height);
+        } else if (r.slot == MRGNowSlotCoverTopRight) {
+            if (size.width < 1 || size.height < 1) size = CGSizeMake(34, 26);
+            f = CGRectMake(MAX(10, b.size.width - size.width - 10), 10, size.width, size.height);
+        } else {
+            CGFloat h = size.height >= 20 ? size.height : 46;
+            CGFloat inset = 12;
+            f = CGRectMake(inset, MAX(inset, b.size.height - h - inset), MAX(0, b.size.width - 2 * inset), h);
+        }
+        if (!CGRectEqualToRect(view.frame, f)) view.frame = f;
+    }
+}
+
+void MRGNowRefreshSlots(void) { layoutSlots(); }
+
+void MRGNowOfferSlot(MRGNowSlot slot, NSString *owner, UIView *view, UIView *cover) {
+    if (!sSlots) sSlots = [NSMutableArray array];
+    MRGSlotRec *found = nil;
+    for (MRGSlotRec *r in sSlots) if (r.view == view && view) { found = r; break; }
+    if (!view || !cover) {
+        [view removeFromSuperview];
+        if (found) [sSlots removeObject:found];
+        return;
+    }
+    if (!found) { found = [MRGSlotRec new]; [sSlots addObject:found]; }
+    found.slot = slot;
+    found.owner = owner ?: @"";
+    found.view = view;
+    found.cover = cover;
+}
+
+void MRGNowClaimCover(NSString *owner, BOOL corners, BOOL foot) {
+    if (!owner.length) return;
+    if (!sClaims) sClaims = [NSMutableDictionary dictionary];
+    NSInteger mask = (corners ? kClaimCorners : 0) | (foot ? kClaimFoot : 0);
+    if (!mask) { [sClaims removeObjectForKey:owner]; layoutSlots(); return; }
+    NSNumber *was = sClaims[owner];
+    sClaims[owner] = @(mask);
+    if (!was || was.integerValue != mask) layoutSlots();
+}
+
+void MRGNowReleaseCover(NSString *owner) {
+    if (!owner.length || !sClaims[owner]) return;
+    [sClaims removeObjectForKey:owner];
+    layoutSlots();
+}
+
 static void runCover(UIView *tilt) {
     if (!tilt || tilt.bounds.size.width < 200 || !inPlayerCell(tilt)) return;
     for (MRGNowCoverClient c in sCoverClients) {
         @try { c(tilt); } @catch (NSException *e) { MRGDJLog(@"now playing kit: a cover client threw %@", e.reason); }
     }
+    layoutSlots();
 }
 
 UIStackView *MRGNowRowIn(UIView *root) {

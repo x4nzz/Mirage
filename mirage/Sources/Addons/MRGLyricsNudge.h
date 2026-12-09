@@ -1,6 +1,7 @@
 // Lyrics nudge (0.6.9): a song's synced lines are rarely timed for this pressing — a live take, a long intro, a
-// remaster with a beat of silence — so this keeps a per-song shift and applies it wherever Mirage draws the lines
-// itself (Pop-up lyrics on Home, Lyrics backdrop on the player). Vitrine's own lyrics view is not touched.
+// remaster with a beat of silence — so this keeps a per-song shift. The shift is added to Vitrine's lyrics Delay
+// (SGKaraokeSetExtraDelay), so the redesign lyrics, the lock screen, the Live Activity and Mirage's own lines
+// (Pop-up lyrics, Lyrics backdrop) all read one clock.
 // A shift is signed: positive means the lines move LATER (the highlight waits), negative means they move earlier.
 // Nothing is fetched: the shift is a number on this phone, keyed by the song's URI.
 #import <Foundation/Foundation.h>

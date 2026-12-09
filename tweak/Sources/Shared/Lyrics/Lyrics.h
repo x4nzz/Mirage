@@ -181,7 +181,10 @@ NSInteger SGKaraokePositionMs(void);     // negative when unknown
 // The Lyrics page's Delay: every line shows this many ms later than the song, for headphones that play
 // behind it. Whatever times lines against the position compares them with the position less this, and a
 // tap on a line seeks to its start plus this. Read at every call, so a change applies at once.
+// Mirage's per-song nudge is added on top when that add-on registers it (SGKaraokeSetExtraDelay). The
+// Delay slider reads SGKeyLyricsDelay itself, so the nudge never moves that control.
 #define SGKeyLyricsDelay @"spotifyglass.lyricsDelay"
+void SGKaraokeSetExtraDelay(NSInteger (*source)(void));
 NSInteger SGKaraokeDelayMs(void);
 void SGKaraokeSeek(NSInteger ms);
 id SGKaraokePlayer(void);                // SPTEsperantoPlayer, nil before the app asked it for its state

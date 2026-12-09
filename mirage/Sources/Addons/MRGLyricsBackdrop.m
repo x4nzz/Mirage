@@ -20,7 +20,6 @@
 #import "MRGPrefs.h"
 #import "MRGPlayer.h"
 #import "MRGNowKit.h"
-#import "MRGLyricsNudge.h"
 #import "MRGDJLog.h"
 
 static NSString *const kAddon = @"lyrics-backdrop";
@@ -242,10 +241,8 @@ static BOOL timed(NSArray *lines) {
 - (void)tick {
     if (!_labels.count || !sgLead) return;
     NSInteger ms = sgPos ? sgPos() : 0;
-    if (ms >= 0 && sgDelay) ms += sgDelay();
-    // Lyrics nudge: the playing song's own shift, when it has one.
-    NSInteger nudge = MRGLyricsNudgeMS();
-    if (nudge) ms = MAX(0, ms - nudge);
+    // The same clock as Vitrine: Delay, plus this song's nudge once that add-on has registered it.
+    if (ms >= 0 && sgDelay) ms -= sgDelay();
     NSInteger index = ms >= 0 ? sgLead(_lines, ms) : -1;
     if (index >= (NSInteger)_labels.count) index = (NSInteger)_labels.count - 1;
     if (index == _active) return;
@@ -397,7 +394,7 @@ static MRGLyricsBackdropView *linesView(void) {
     return sg_lines;
 }
 
-static void layoutStage(void) {
+static void layoutStageBody(void) {
     UIView *tilt = sg_tilt;
     BOOL on = MRGAddonInstalled(kAddon) && haveVitrine() && tilt.window;
     BOOL vitrineOpen = sgVitrineLyricsOpen && sgVitrineLyricsOpen();   // Vitrine's own lyrics view has the stage
@@ -485,6 +482,21 @@ static void layoutStage(void) {
     [host bringSubviewToFront:lines];
     [host bringSubviewToFront:thumb];
     sg_open = YES;
+}
+
+// Lyrics on the cover take the corners and the foot. Beside the title, only once the cover has stepped away.
+static void syncCoverOwner(void) {
+    BOOL lines = linesView().hasLines;
+    BOOL behind = coverMode() == MRGBackdropBehind;
+    BOOL vitrine = sgVitrineLyricsOpen && sgVitrineLyricsOpen();
+    BOOL owns = MRGAddonInstalled(kAddon) && lines && !vitrine && (behind || sg_open);
+    if (owns) MRGNowClaimCover(@"lyrics-backdrop", YES, YES);
+    else MRGNowReleaseCover(@"lyrics-backdrop");
+}
+
+static void layoutStage(void) {
+    layoutStageBody();
+    syncCoverOwner();
 }
 
 // The cover in the middle of the screen (the list keeps the songs before and after laid out off to the sides).
