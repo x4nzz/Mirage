@@ -48,3 +48,7 @@ BOOL MRGKeychainSet(NSString *account, NSString *key) {
 
 NSString *MRGKeychainAPIKey(void) { return MRGKeychainGet(kAccount); }
 BOOL MRGKeychainSetAPIKey(NSString *key) { return MRGKeychainSet(kAccount, key); }
+
+BOOL MRGKeychainUsesFile(void) {
+    return [NSFileManager.defaultManager fileExistsAtPath:fallbackFile(kAccount).path];
+}

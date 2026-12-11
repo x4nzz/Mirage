@@ -115,7 +115,7 @@ static CGPathRef ringPath(CGRect r, CGFloat radius) {
         _timer = [NSTimer scheduledTimerWithTimeInterval:every repeats:YES block:^(NSTimer *t) {
             MRGCoverRingView *s = weak;
             if (!s || !s.window) { [t invalidate]; return; }
-            @try { [s tick]; } @catch (NSException *e) {}
+            @try { [s tick]; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
         _timer.tolerance = every * 0.2;
     }
@@ -218,7 +218,7 @@ __attribute__((constructor)) static void MRGCoverRingInit(void) {
             BOOL first = last == nil;
             last = now;
             if (first && !MRGAddonInstalled(kAddon)) return;
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }

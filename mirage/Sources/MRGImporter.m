@@ -19,14 +19,19 @@ static UTType *typeOf(NSURL *url) {
     return t ?: [UTType typeWithFilenameExtension:url.pathExtension];
 }
 
+// The screen is read on main only. A background import uses the value main cached, so nothing here waits on the
+// main queue (a dispatch_sync from a worker deadlocks if main is waiting on that worker).
+static CGFloat sScreenPixels = 0;
+static CGFloat readScreenPixels(void) {
+    CGRect b = UIScreen.mainScreen.nativeBounds;
+    return MAX(b.size.width, b.size.height);
+}
+__attribute__((constructor)) static void MRGPrimeScreenPixels(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{ sScreenPixels = readScreenPixels(); });
+}
 static CGFloat screenMaxPixels(void) {
-    __block CGFloat px = 2796;
-    void (^read)(void) = ^{
-        CGRect b = UIScreen.mainScreen.nativeBounds;
-        px = MAX(b.size.width, b.size.height);
-    };
-    if (NSThread.isMainThread) read(); else dispatch_sync(dispatch_get_main_queue(), read);
-    return px;
+    if (NSThread.isMainThread) { sScreenPixels = readScreenPixels(); return sScreenPixels; }
+    return sScreenPixels > 0 ? sScreenPixels : 2796;
 }
 
 #pragma mark - images

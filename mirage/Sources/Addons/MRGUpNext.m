@@ -91,7 +91,7 @@ static UIVisualEffectView *glass(CGFloat radius) {
         _clock = [NSTimer scheduledTimerWithTimeInterval:every repeats:YES block:^(NSTimer *t) {
             MRGUpNextRow *s = weak;
             if (!s || !s.window) { [t invalidate]; return; }
-            @try { [s place]; } @catch (NSException *e) {}
+            @try { [s place]; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
         _clock.tolerance = 0.5;
     }
@@ -374,7 +374,7 @@ __attribute__((constructor)) static void MRGUpNextInit(void) {
         [nc addObserverForName:MRGPlayerTrackChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             if (!MRGAddonInstalled(kAddon)) return;
             // The state's future list updates a beat after the track does.
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ @try { fetch(); } @catch (NSException *e) {} });
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ @try { fetch(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } });
         }];
         [nc addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             static NSString *last;
@@ -383,7 +383,7 @@ __attribute__((constructor)) static void MRGUpNextInit(void) {
             BOOL first = last == nil;
             last = now;
             if (first && !MRGAddonInstalled(kAddon)) return;
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }

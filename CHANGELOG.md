@@ -2,6 +2,12 @@
 
 Mirage 0.6.10 is documented first. Vitrine's release notes follow, unchanged.
 
+## Mirage 0.6.11
+
+- **Fixes.** The AI DJ's voice no longer watches audio interruptions on the main queue (the system posts them off it, and Spotify can hang waiting). The importer no longer waits on the main queue from a worker. Exporting settings with background files stops at 48 MB in all and lists what it left out, so a big library can't get Spotify killed for memory. Mirage's `@catch` blocks now write what they caught to the log instead of swallowing it.
+- **Keychain notice.** When the signing certificate blocks the keychain, the AI DJ page says the key is kept in a protected file instead.
+- **Build.** CI checks the layer rules, the shop list and the scripts on every push, and compiles the Mirage tweak on macOS. `scripts/check-mirage-index.py` fails when `addons/index.json` and the built-in list disagree. The inherited Vitrine IPA workflows and the Release Please workflow are gone; `mirage-ipa.yml` builds the IPA.
+
 ## Mirage 0.6.10
 
 - **One layout for the Now Playing cover.** Share card, Queue clock and Up Next ask the Now Playing kit for a slot (top-left, top-right, the bottom row) instead of pinning their own frames. Vinyl takes the corners. Lyrics backdrop, once the lines are up, takes the corners and the bottom row, and gives them back when the cover does.

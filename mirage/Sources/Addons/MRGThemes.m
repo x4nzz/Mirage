@@ -581,7 +581,7 @@ __attribute__((constructor)) static void mrgThemesConstructor(void) {
         @try {
             publish();
             if (MRGAppliedTheme()) MRGLookRefresh(); else recomputeLive();
-        } @catch (NSException *e) {}
+        } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         // A settings file loaded, or a preset, can change the applied theme behind storeApplied's back.
         [NSNotificationCenter.defaultCenter addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             forgetApplied();

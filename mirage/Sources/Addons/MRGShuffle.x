@@ -136,7 +136,7 @@ static void applyShuffle(NSString *context) {
         MRGCrumb(@"shuffle+ ordering %lu songs of %@", (unsigned long)tracks.count, context);
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             NSArray *ordered = @[];
-            @try { ordered = orderTracks(tracks, current, slice, separate); } @catch (NSException *e) {}
+            @try { ordered = orderTracks(tracks, current, slice, separate); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
             NSMutableArray *uris = [NSMutableArray array];
             for (NSDictionary *t in ordered) if ([t[@"uri"] isKindOfClass:NSString.class]) [uris addObject:t[@"uri"]];
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -362,7 +362,7 @@ static void shuffleWentOff(NSString *context) {
 // just because shuffle came on.
 - (id)setShufflingContext:(BOOL)on {
     id result = %orig;
-    if (!on && !sOwnSet && sPlus && sArmed) dispatch_async(dispatch_get_main_queue(), ^{ @try { leavePlus(NO); } @catch (NSException *e) {} });
+    if (!on && !sOwnSet && sPlus && sArmed) dispatch_async(dispatch_get_main_queue(), ^{ @try { leavePlus(NO); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } });
     return result;
 }
 %end
@@ -626,16 +626,16 @@ static void rearm(void) {
     [nc addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { rearm(); }];
     [nc addObserverForName:MRGPlayerTrackChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         remember(n.userInfo[@"uri"]);
-        @try { pendingCheck(MRGPlayerContextURI()); } @catch (NSException *e) {}
+        @try { pendingCheck(MRGPlayerContextURI()); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         // Something else started playing: Shuffle+ belonged to the playlist it was turned on for.
         if (sPlus && ![sPlusContext isEqualToString:MRGPlayerContextURI() ?: @""]) setPlus(NO, nil);
     }];
     [nc addObserverForName:MRGPlayerShuffleOnNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         NSString *context = [n.userInfo[@"context"] isKindOfClass:NSString.class] && [n.userInfo[@"context"] length] ? n.userInfo[@"context"] : MRGPlayerContextURI();
-        @try { pendingCheck(context); } @catch (NSException *e) {}
+        @try { pendingCheck(context); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     }];
     [nc addObserverForName:MRGPlayerShuffleOffNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         NSString *context = [n.userInfo[@"context"] isKindOfClass:NSString.class] ? n.userInfo[@"context"] : MRGPlayerContextURI();
-        @try { shuffleWentOff(context); } @catch (NSException *e) {}
+        @try { shuffleWentOff(context); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     }];
 }

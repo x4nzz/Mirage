@@ -1,0 +1,58 @@
+# Runs on every push to main and on pull requests. Mirage is built and pushed straight to main, so this is the only
+# thing that notices a change that doesn't compile before somebody builds an IPA from it.
+#   checks   fast, no toolchain: layer rules, the add-on shop list, script syntax
+#   compile  builds the Mirage tweak with Theos on macOS (no Spotify IPA needed, nothing is published)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Layer rules
+        run: bash scripts/check-layers.sh
+
+      - name: Add-on shop list matches the build
+        run: python3 -I scripts/check-mirage-index.py
+
+      - name: Shell and Python syntax
+        run: |
+          for f in scripts/*.sh; do bash -n "$f"; done
+          for f in scripts/*.py; do python3 -I -m py_compile "$f"; done
+
+  compile:
+    runs-on: macos-latest
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/checkout@v5
+        with:
+          repository: theos/theos
+          path: theos
+          submodules: recursive
+
+      - name: Tools
+        run: brew install --quiet make dpkg ldid
+
+      - name: Build Mirage
+        run: env -u MAKELEVEL gmake -C mirage clean package

@@ -90,3 +90,16 @@ Rules:
   `void *` and hand the result to `CFBridgingRelease`. A Logos hook on an `init…` that returns another object
   returns it with `CFBridgingRetain`, or the app crashes at launch. iOS 26's scroll edge effect blurs any header
   that sits inside its own scroll view; hide that list's `topEdgeEffect` (`Redesigned/Player/PlayerScroll.x`).
+
+## Mirage (this fork)
+
+- Mirage lives in `mirage/` and `addons/`; `tweak/` is Vitrine. Keep edits to `tweak/` rare and small so
+  `git merge upstream/main` (`meownyaaa/vitrine`) stays clean.
+- Release Please is off in this fork. Bump `mirage/VERSION` and add a `CHANGELOG.md` section by hand; leave
+  `version.txt` alone (it is Vitrine's).
+- Work goes straight to `main`. CI (`.github/workflows/ci.yml`) is the only compile check, so read its result
+  after a push. Build the IPA with `mirage-ipa.yml` (needs a decrypted Spotify IPA link) and test on the phone.
+- A new add-on goes in `addons/index.json` and in `kBundledIndex` (`MRGAddons.m`) together;
+  `scripts/check-mirage-index.py` fails when they differ.
+- Don't observe a notification the system posts off main with `queue:NSOperationQueue.mainQueue`; use
+  `queue:nil` and `dispatch_async` to main.

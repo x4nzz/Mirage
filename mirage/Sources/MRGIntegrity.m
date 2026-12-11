@@ -151,7 +151,7 @@ __attribute__((constructor)) static void mrgIntegrityConstructor(void) {
                         os_log(OS_LOG_DEFAULT, "Mirage: another copy is loaded: %{public}s", dup.UTF8String);
                     }
                     warnIfDuplicate(0);
-                } @catch (NSException *e) {}
+                } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
                 });
             });
         }];

@@ -587,7 +587,7 @@ static void rerunHostOf(UIView *list) {
 %hook CALayer
 - (void)setBackgroundColor:(CGColorRef)color {
     BOOL drop = NO;
-    @try { drop = dropsPaint(self, color); } @catch (NSException *e) {}
+    @try { drop = dropsPaint(self, color); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     %orig(drop ? UIColor.clearColor.CGColor : color);
 }
 %end
@@ -848,7 +848,7 @@ static void relayoutAll(void) {
     queued = YES;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         queued = NO;
-        @try { relayoutAllNow(); } @catch (NSException *e) {}
+        @try { relayoutAllNow(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     });
 }
 

@@ -173,7 +173,7 @@ static void resolve(NSDictionary *now) {
         if (!local) { applyColor(-1, uri); return; }
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
             NSInteger rgb = -1;
-            @try { rgb = paletteFrom(local); } @catch (NSException *e) {}
+            @try { rgb = paletteFrom(local); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (![uri isEqualToString:sTrack]) return;
                 if (rgb >= 0) store(uri, rgb);
@@ -186,7 +186,7 @@ static void resolve(NSDictionary *now) {
     request.timeoutInterval = 10;
     [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *resp, NSError *error) {
         NSInteger rgb = -1;
-        @try { rgb = paletteFrom(data.length ? [UIImage imageWithData:data] : nil); } @catch (NSException *e) {}
+        @try { rgb = paletteFrom(data.length ? [UIImage imageWithData:data] : nil); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         dispatch_async(dispatch_get_main_queue(), ^{
             if (![uri isEqualToString:sTrack]) return;
             if (rgb >= 0) store(uri, rgb);

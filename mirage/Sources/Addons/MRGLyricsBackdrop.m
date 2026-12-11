@@ -195,7 +195,7 @@ static BOOL timed(NSArray *lines) {
     _timer = [NSTimer scheduledTimerWithTimeInterval:every repeats:YES block:^(NSTimer *t) {
         MRGLyricsBackdropView *s = weak;
         if (!s || !s.window) { [t invalidate]; return; }
-        @try { if (s->_lines.count) [s tick]; else [s changed]; } @catch (NSException *e) {}
+        @try { if (s->_lines.count) [s tick]; else [s changed]; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     }];
     _timer.tolerance = every * 0.2;
 }
@@ -214,7 +214,7 @@ static BOOL timed(NSArray *lines) {
     NSUInteger n = MIN(_lines.count, (NSUInteger)400);
     for (NSUInteger i = 0; i < n; i++) {
         NSString *text = nil;
-        @try { text = sgText(_lines[i]); } @catch (NSException *e) {}
+        @try { text = sgText(_lines[i]); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         text = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         UILabel *l = [UILabel new];
         l.text = text.length ? text : @"♪";
@@ -532,8 +532,8 @@ static void coverLaidOut(UIView *tilt) {
     dim.footer = !MRGNowKitRunning() ? @"Off on this Spotify build (see About)." : haveVitrine() ? @"Uses Vitrine's synced lyrics. Songs without timed lyrics keep the normal cover." : @"Needs Vitrine's lyrics, which aren't loaded.";
     return @[cover, size, align, color, dim];
 }
-- (void)addonDidEnable { dispatch_async(dispatch_get_main_queue(), ^{ @try { MRGNowRelayout(); stageSoon(); } @catch (NSException *e) {} }); }
-- (void)addonDidDisable { dispatch_async(dispatch_get_main_queue(), ^{ @try { stageSoon(); } @catch (NSException *e) {} }); }
+- (void)addonDidEnable { dispatch_async(dispatch_get_main_queue(), ^{ @try { MRGNowRelayout(); stageSoon(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }); }
+- (void)addonDidDisable { dispatch_async(dispatch_get_main_queue(), ^{ @try { stageSoon(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }); }
 - (NSString *)addonSummary {
     if (!haveVitrine()) return @"Needs Vitrine";
     return coverMode() == MRGBackdropBehind ? @"Dimmed behind" : @"Beside the title";
@@ -548,12 +548,12 @@ __attribute__((constructor)) static void MRGLyricsBackdropInit(void) {
         sg_infoUnit = owner;
         // Right away as well as after the pass: Vitrine puts the title row back on each of its layout passes, so
         // the title is moved again in the same pass and never flickers back for a frame.
-        if (sg_open && MRGAddonInstalled(kAddon)) { @try { layoutStage(); } @catch (NSException *e) {} }
+        if (sg_open && MRGAddonInstalled(kAddon)) { @try { layoutStage(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }
         if (MRGAddonInstalled(kAddon) || sg_open) stageSoon();
     });
     dispatch_async(dispatch_get_main_queue(), ^{
         [NSNotificationCenter.defaultCenter addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-            @try { stageSoon(); } @catch (NSException *e) {}
+            @try { stageSoon(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }

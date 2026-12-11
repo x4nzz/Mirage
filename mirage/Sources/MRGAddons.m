@@ -539,7 +539,7 @@ UIViewController *MRGAddonSettingsFor(NSString *addonID) {
     id<MRGAddon> addon = MRGAddonObject(addonID);
     if (!addon || !MRGAddonInstalled(addonID)) return nil;
     UIViewController *page = nil;
-    @try { page = [addon respondsToSelector:@selector(addonSettingsController)] ? [addon addonSettingsController] : nil; } @catch (NSException *e) {}
+    @try { page = [addon respondsToSelector:@selector(addonSettingsController)] ? [addon addonSettingsController] : nil; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     // A page of the add-on's own gets the battery line too, when it has no header of its own.
     if ([page isKindOfClass:UITableViewController.class]) {
         UITableViewController *tvc = (UITableViewController *)page;

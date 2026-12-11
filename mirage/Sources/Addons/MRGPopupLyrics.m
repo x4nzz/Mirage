@@ -97,7 +97,7 @@ static void setBlur(UIView *v, CGFloat radius) {
         if (radius <= 0.05) { if (v.layer.filters.count) v.layer.filters = nil; return; }
         id f = blurFilter(radius);
         v.layer.filters = f ? @[f] : nil;
-    } @catch (NSException *e) {}
+    } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
 }
 
 #pragma mark - opening the player
@@ -191,7 +191,7 @@ static UIVisualEffect *glassEffect(BOOL *liquid, BOOL clear) {
     UIVisualEffect *(*vitrine)(void) = (UIVisualEffect *(*)(void))dlsym(RTLD_DEFAULT, "SGGlassEffect");
     UIVisualEffect *e = nil;
     // Clear glass (UIGlassEffectStyleClear, 1) for the clearer half of the slider; Vitrine's regular glass otherwise.
-    if (vitrine && haveGlass && !clear) { @try { e = vitrine(); } @catch (NSException *x) {} }
+    if (vitrine && haveGlass && !clear) { @try { e = vitrine(); } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); } }
     if (![e isKindOfClass:UIVisualEffect.class] && haveGlass) {
         @try { e = ((id (*)(id, SEL, NSInteger))objc_msgSend)(glass, @selector(effectWithStyle:), clear ? 1 : 0); } @catch (NSException *x) { e = nil; }
     }
@@ -205,14 +205,14 @@ static UIVisualEffect *glassEffect(BOOL *liquid, BOOL clear) {
 
 static void shapeGlass(UIVisualEffectView *v, CGFloat radius) {
     void (*vitrine)(UIView *, CGFloat, BOOL) = (void (*)(UIView *, CGFloat, BOOL))dlsym(RTLD_DEFAULT, "SGShapeGlass");
-    if (vitrine) { @try { vitrine(v, radius, NO); return; } @catch (NSException *x) {} }
+    if (vitrine) { @try { vitrine(v, radius, NO); return; } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); } }
     Class config = NSClassFromString(@"UICornerConfiguration"), corner = NSClassFromString(@"UICornerRadius");
     if ([v respondsToSelector:@selector(setCornerConfiguration:)] && [config respondsToSelector:@selector(configurationWithUniformRadius:)] && [corner respondsToSelector:@selector(fixedRadius:)]) {
         @try {
             id r = ((id (*)(id, SEL, CGFloat))objc_msgSend)(corner, @selector(fixedRadius:), radius);
             id shape = r ? ((id (*)(id, SEL, id))objc_msgSend)(config, @selector(configurationWithUniformRadius:), r) : nil;
             if (shape) { ((void (*)(id, SEL, id))objc_msgSend)(v, @selector(setCornerConfiguration:), shape); return; }
-        } @catch (NSException *x) {}
+        } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); }
     }
     v.layer.cornerRadius = radius;
 }
@@ -506,7 +506,7 @@ static void watchLyricsCard(void) {
         UIVisualEffect *e = [glassEffect(&liquid, clear) copy];   // a copy: Vitrine's effect may be shared
         if (liquid && e) {
             if (t > 0.005 && [e respondsToSelector:@selector(setTintColor:)]) {
-                @try { [(id)e setTintColor:[color colorWithAlphaComponent:MIN(0.6, t * 1.2)]]; } @catch (NSException *x) {}
+                @try { [(id)e setTintColor:[color colorWithAlphaComponent:MIN(0.6, t * 1.2)]]; } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); }
             }
             _glass.effect = e;
         }
@@ -564,7 +564,7 @@ static void watchLyricsCard(void) {
     _timer = [NSTimer scheduledTimerWithTimeInterval:every repeats:YES block:^(NSTimer *t) {
         MRGLyricsShelf *s = weak;
         if (!s || !s.window) { [t invalidate]; return; }
-        @try { [s tick]; } @catch (NSException *e) {}
+        @try { [s tick]; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     }];
     _timer.tolerance = every * 0.2;
 }
@@ -586,7 +586,7 @@ static void watchLyricsCard(void) {
     NSUInteger n = MIN(_lines.count, (NSUInteger)400);
     for (NSUInteger i = 0; i < n; i++) {
         NSString *text = nil;
-        @try { text = sgText(_lines[i]); } @catch (NSException *e) {}
+        @try { text = sgText(_lines[i]); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         text = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         UILabel *l = [UILabel new];
         l.text = text.length ? text : @"♪";
@@ -927,8 +927,8 @@ static void relayoutHome(void) {
         MRGShelfLayout(feed, YES);
     }
 }
-- (void)addonDidEnable { dispatch_async(dispatch_get_main_queue(), ^{ @try { relayoutHome(); } @catch (NSException *e) {} }); }
-- (void)addonDidDisable { dispatch_async(dispatch_get_main_queue(), ^{ @try { relayoutHome(); } @catch (NSException *e) {} }); }
+- (void)addonDidEnable { dispatch_async(dispatch_get_main_queue(), ^{ @try { relayoutHome(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }); }
+- (void)addonDidDisable { dispatch_async(dispatch_get_main_queue(), ^{ @try { relayoutHome(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }); }
 - (NSString *)addonSummary { return [NSString stringWithFormat:@"%ld lines, %@", (long)linesShown(), wordSync() ? @"word by word" : @"line by line"]; }
 @end
 

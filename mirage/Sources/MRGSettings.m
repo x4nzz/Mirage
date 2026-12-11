@@ -248,7 +248,7 @@ static const CGFloat kBottomChrome = 150;
 - (NSString *)mrg_footerIn:(UITableView *)t section:(NSInteger)s {
     if (self.djOnly) {
         switch (s) {
-            case 0: return @"Keys stay in this phone's keychain.";
+            case 0: return MRGKeychainUsesFile() ? @"Your signing certificate blocks the keychain, so the key is kept in a file only this app can read, locked until you first unlock the phone. A certificate that allows keychain access stores it there instead." : @"Keys stay in this phone's keychain.";
             case 1: return nil;
             case 2: return nil;
             case 4: return @"Only track names and what you type are sent to your provider.";

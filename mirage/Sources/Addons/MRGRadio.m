@@ -264,7 +264,7 @@ static void startRadio(void) {
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ sContext = MRGPlayerContextURI(); topUp(); });
             });
         } else topUp();
-        sTimer = [NSTimer scheduledTimerWithTimeInterval:20 repeats:YES block:^(NSTimer *t) { @try { topUp(); } @catch (NSException *e) {} }];
+        sTimer = [NSTimer scheduledTimerWithTimeInterval:20 repeats:YES block:^(NSTimer *t) { @try { topUp(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }];
         sTimer.tolerance = 5;
     });
 }

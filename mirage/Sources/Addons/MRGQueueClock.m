@@ -233,7 +233,7 @@ static void applyCover(UIView *tilt) {
     // The kit puts it in the top-right slot, clear of the foot row, and takes it off while the cover is owned.
     MRGNowOfferSlot(MRGNowSlotCoverTopRight, kAddon, chip, cover);
     // one read per song and at most every 15 s: the state's up-next list can lag a beat behind the queue
-    if (!sUpNext || CACurrentMediaTime() - sLastFetch > 15) { sLastFetch = CACurrentMediaTime(); fetchQueue(^{ @try { [chip refresh]; MRGNowRefreshSlots(); } @catch (NSException *e) {} }); }
+    if (!sUpNext || CACurrentMediaTime() - sLastFetch > 15) { sLastFetch = CACurrentMediaTime(); fetchQueue(^{ @try { [chip refresh]; MRGNowRefreshSlots(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } }); }
 }
 
 @interface MRGQueueClockAddon : NSObject <MRGAddon>
@@ -269,11 +269,11 @@ __attribute__((constructor)) static void MRGQueueClockInit(void) {
             rememberNow();
             // the state's future list settles a beat after the track changes
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                fetchQueue(^{ @try { MRGNowRelayout(); } @catch (NSException *e) {} });
+                fetchQueue(^{ @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } });
             });
         }];
         [nc addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }

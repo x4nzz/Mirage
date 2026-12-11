@@ -663,8 +663,15 @@ static NSString *withPauses(NSString *text, NSString *mark) {
     // The speech goes through its own session, never Spotify's, so playback is not touched.
     _synth.usesApplicationAudioSession = NO;
     // A call or Siri cuts the line off without any end callback: it is over, and the music comes back up.
-    [NSNotificationCenter.defaultCenter addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-        if ([n.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue] == AVAudioSessionInterruptionTypeBegan && self->_busyLine) { MRGDJLog(@"voice: line cut off by an interruption"); [self stop]; }
+    // The system posts this off the main thread, so the block runs on the posting thread (queue:nil) and hops to
+    // main itself: observing it with queue:mainQueue can make the poster wait for main (see AGENTS.md).
+    __weak typeof(self) weakSelf = self;
+    [NSNotificationCenter.defaultCenter addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        NSUInteger type = [n.userInfo[AVAudioSessionInterruptionTypeKey] unsignedIntegerValue];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            typeof(self) strongSelf = weakSelf;
+            if (strongSelf && type == AVAudioSessionInterruptionTypeBegan && strongSelf->_busyLine) { MRGDJLog(@"voice: line cut off by an interruption"); [strongSelf stop]; }
+        });
     }];
     return self;
 }

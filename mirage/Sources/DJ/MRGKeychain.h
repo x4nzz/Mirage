@@ -8,3 +8,4 @@ BOOL MRGKeychainSetAPIKey(NSString *key);   // nil or empty deletes it
 // Any other secret, by account name ("elevenlabs-key").
 NSString *MRGKeychainGet(NSString *account);
 BOOL MRGKeychainSet(NSString *account, NSString *value);   // nil or empty deletes it
+BOOL MRGKeychainUsesFile(void);   // the signer blocks the keychain, so the AI key is kept in a protected file instead

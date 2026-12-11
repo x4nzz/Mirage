@@ -247,7 +247,7 @@ __attribute__((constructor)) static void MRGShareCardInit(void) {
     MRGNowAddCoverClient(^(UIView *tilt) { @try { applyCover(tilt); } @catch (NSException *e) { MRGDJLog(@"share-card: %@", e.reason); } });
     dispatch_async(dispatch_get_main_queue(), ^{
         [NSNotificationCenter.defaultCenter addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }

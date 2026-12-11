@@ -809,7 +809,7 @@ static void MRGVinylApply(UIView *tilt) {
         if (tilt.window && fabs(CGRectGetMidX(tf) - CGRectGetMidX(tilt.window.bounds)) < tilt.window.bounds.size.width * 0.25) logState([NSString stringWithFormat:@"on, art %.0fx%.0fpt, window %.0fpt, cell %.0fpt, room %.0fpt, vroom %.0fpt -> sleeve %.0fpt (x%.3f, shift %.1f), record %.0fpt peeking %.0fpt on the %@; sleeve on screen {%.0f,%.0f %.0fx%.0f}", S.width, S.height, fit.winW, fit.cellW, fit.room, fit.vroom, cover, fit.scale, fit.tx, side * kDisc * fit.scale, cover * kPeek, dir > 0 ? @"right" : @"left", tf.origin.x, tf.origin.y, tf.size.width, tf.size.height]);
     } @catch (NSException *e) {
         MRGDJLog(@"vinyl: layout threw %@, Now Playing stays stock", e.reason);
-        @try { restore(tilt); } @catch (NSException *e2) {}
+        @try { restore(tilt); } @catch (NSException *e2) { MRGDJLog(@"caught %@: %@", e2.name, e2.reason); }
     }
 }
 
@@ -897,7 +897,7 @@ static void relayAll(void) {
             if ([now isEqualToString:last]) return;   // another setting: nothing to move
             last = now;
             sg_glideUntil = CACurrentMediaTime() + 0.6;
-            @try { relayAll(); } @catch (NSException *e) {}
+            @try { relayAll(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     }
 }

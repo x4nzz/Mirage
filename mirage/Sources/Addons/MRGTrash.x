@@ -42,7 +42,7 @@ static NSString *uriInObject(id obj, int depth) {
         @try {
             id value = object_getIvar(obj, ivars[i]);
             found = uriInObject(value, depth + 1);
-        } @catch (NSException *e) {}
+        } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     }
     free(ivars);
     return found;
@@ -206,7 +206,7 @@ static void addMenuRow(UIViewController *menu) {
         %init(MRGTrashPlayer);
         // Turning Trash on or off shows or hides the button now, not on the next layout.
         [NSNotificationCenter.defaultCenter addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-            @try { for (UIView *v in sHosts.allObjects) placeButton(v); } @catch (NSException *e) {}
+            @try { for (UIView *v in sHosts.allObjects) placeButton(v); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     }
     if (NSClassFromString(@"_TtC24ContextMenu_InternalImpl25ContextMenuViewController") && MRGFragileHooksAllowed(@"Trash menu row")) %init(MRGTrashMenu);

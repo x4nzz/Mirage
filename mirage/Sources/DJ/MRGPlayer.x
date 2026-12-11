@@ -351,7 +351,7 @@ static __weak id sg_collection;   // SPTCollectionPlatformImplementation: Spotif
     @try {
         id u = [info respondsToSelector:@selector(username)] ? [info performSelector:@selector(username)] : nil;
         if ([u isKindOfClass:NSString.class]) { NSString *s = u; dispatch_async(dispatch_get_main_queue(), ^{ noteUsername(s, @"the auth session's account info"); }); }
-    } @catch (NSException *e) {}
+    } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     return info;
 }
 %end
@@ -424,7 +424,7 @@ NSString *MRGSpclientHost(void) { return sg_spclientHost ?: @"spclient.wg.spotif
 
 static void refreshHeaders(NSURLSession *session, NSURLRequest *request) {
     if (![request.URL.host containsString:@"spclient"]) return;
-    @try { noteSpclient(request.URL); } @catch (NSException *e) {}
+    @try { noteSpclient(request.URL); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     NSString *auth = request.allHTTPHeaderFields[@"authorization"] ?: request.allHTTPHeaderFields[@"Authorization"];
     if (auth && sg_headers && ![auth isEqualToString:sg_headers[@"authorization"]]) {
         dispatch_async(dispatch_get_main_queue(), ^{ sg_headers = nil; rememberHeaders(session, request); });
@@ -571,7 +571,7 @@ void MRGPlayContext(NSString *uri, NSString *startTrack, NSNumber *shuffle, void
             BOOL on = [shuffle boolValue];
             id p2 = player;
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                @try { ((id (*)(id, SEL, BOOL))objc_msgSend)(p2, NSSelectorFromString(@"setShufflingContext:"), on); MRGDJLog(@"play: shuffle %@ set on the player", on ? @"on" : @"off"); } @catch (NSException *e) {}
+                @try { ((id (*)(id, SEL, BOOL))objc_msgSend)(p2, NSSelectorFromString(@"setShufflingContext:"), on); MRGDJLog(@"play: shuffle %@ set on the player", on ? @"on" : @"off"); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
             });
         }
         if (!task) { done(NO, @"Spotify's player didn't take the request."); return; }

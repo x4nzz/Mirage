@@ -139,7 +139,7 @@ static void failAddon(id<MRGAddon> addon, NSString *reason) {
     [D() setObject:text forKey:noticeKey(addon.addonID)];
     [D() removeObjectForKey:launchKey(addon.addonID)];
     MRGDJLog(@"addons: %@ turned off (%@)", addon.addonID, text);
-    @try { [addon addonDidDisable]; } @catch (NSException *e) {}
+    @try { [addon addonDidDisable]; } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     MRGPostChange();
 }
 

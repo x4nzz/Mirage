@@ -69,7 +69,7 @@ static void place(UIView *root) {
 - (void)viewDidLayoutSubviews {
     %orig;
     if (!MRGAddonInstalled(@"genres")) return;
-    @try { place(((UIViewController *)self).viewIfLoaded); } @catch (NSException *e) {}
+    @try { place(((UIViewController *)self).viewIfLoaded); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
 }
 %end
 %end

@@ -56,15 +56,22 @@ static NSDictionary *snapshotWithFiles(BOOL files, NSString **error) {
     NSMutableArray *backgrounds = [NSMutableArray array];
     NSMutableDictionary *blobs = [NSMutableDictionary dictionary];
     NSMutableArray *skipped = [NSMutableArray array];
+    unsigned long long embedded = 0;
     for (NSDictionary *item in MRGBackgroundLibrary()) {
         if (![item[@"file"] isKindOfClass:NSString.class]) continue;
         [backgrounds addObject:@{@"name": item[@"name"] ?: item[@"file"], @"file": item[@"file"], @"kind": item[@"kind"] ?: @0}];
         if (!files) continue;
-        NSURL *url = [MRGMediaDirectory() URLByAppendingPathComponent:item[@"file"]];
-        NSData *data = [NSData dataWithContentsOfURL:url];
-        if (!data) continue;
-        if (data.length > 12 * 1024 * 1024) { [skipped addObject:item[@"file"]]; continue; }
-        blobs[item[@"file"]] = [data base64EncodedStringWithOptions:0];
+        @autoreleasepool {
+            NSURL *url = [MRGMediaDirectory() URLByAppendingPathComponent:item[@"file"]];
+            // Mapped, so a file over the limit is skipped without being read into memory.
+            NSData *data = [NSData dataWithContentsOfURL:url options:NSDataReadingMappedIfSafe error:nil];
+            if (!data) continue;
+            // 12 MB a file and 48 MB in all: the export lives in memory (as base64, a third larger) inside Spotify,
+            // and a big library would get it killed. What doesn't fit is listed as skipped.
+            if (data.length > 12 * 1024 * 1024 || embedded + data.length > 48 * 1024 * 1024) { [skipped addObject:item[@"file"]]; continue; }
+            embedded += data.length;
+            blobs[item[@"file"]] = [data base64EncodedStringWithOptions:0];
+        }
     }
     NSISO8601DateFormatter *fmt = [NSISO8601DateFormatter new];
     NSMutableDictionary *doc = [@{@"format": @1, @"mirage": @MRG_VERSION, @"exported": [fmt stringFromDate:NSDate.date],
@@ -402,7 +409,7 @@ void MRGSettingsRestoreBackup(void (^done)(NSUInteger restored, NSString *error)
             MRGDJLog(@"settings: restored %lu settings from the keychain backup (by hand)", (unsigned long)n);
             // 0.6.7: applied, not only written: the background pictures, add-ons started or stopped as the backup has
             // them, the theme read again and repainted, then every screen told.
-            @try { restoreFiles(); } @catch (NSException *e) {}
+            @try { restoreFiles(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
             for (id<MRGAddon> addon in MRGRegisteredAddons()) {
                 BOOL now = MRGAddonInstalled(addon.addonID);
                 if (now == [was[addon.addonID] boolValue]) continue;

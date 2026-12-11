@@ -59,7 +59,7 @@ static void onMain(void (^b)(void)) { if (NSThread.isMainThread) b(); else dispa
             SFSpeechRecognizer *r = [self recognizerOnQueue];
             (void)r.isAvailable;
             (void)r.supportsOnDeviceRecognition;
-        } @catch (NSException *e) {}
+        } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
     });
 }
 
@@ -170,7 +170,7 @@ static void onMain(void (^b)(void)) { if (NSThread.isMainThread) b(); else dispa
             [self->_engine stop];
             if (self->_tapped) { [self->_engine.inputNode removeTapOnBus:0]; self->_tapped = NO; }
             [self->_request endAudio];
-        } @catch (NSException *x) {}
+        } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); }
         atomic_store(&self->_listening, false);
         [self restoreAudioOnQueue];
         // The final result usually follows within a moment; past 1.5 s the best partial is used.
@@ -192,7 +192,7 @@ static void onMain(void (^b)(void)) { if (NSThread.isMainThread) b(); else dispa
     if (_ducked) { MRGDuckRelease(@"mic"); _ducked = NO; }
     if (_changedSession) {
         _changedSession = NO;
-        @try { [AVAudioSession.sharedInstance setCategory:_oldCategory mode:_oldMode options:_oldOptions error:nil]; } @catch (NSException *x) {}
+        @try { [AVAudioSession.sharedInstance setCategory:_oldCategory mode:_oldMode options:_oldOptions error:nil]; } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); }
     }
 }
 
@@ -202,7 +202,7 @@ static void onMain(void (^b)(void)) { if (NSThread.isMainThread) b(); else dispa
         if (_engine.isRunning) [_engine stop];
         if (_tapped) { [_engine.inputNode removeTapOnBus:0]; _tapped = NO; }
         [_task cancel];
-    } @catch (NSException *x) {}
+    } @catch (NSException *x) { MRGDJLog(@"caught %@: %@", x.name, x.reason); }
     _task = nil; _request = nil; _engine = nil; _partial = nil;
     atomic_store(&_listening, false);
     [self restoreAudioOnQueue];

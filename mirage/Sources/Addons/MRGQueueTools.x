@@ -219,6 +219,6 @@ static void addMenuRows(UIViewController *menu) {
     [NSNotificationCenter.defaultCenter addObserverForName:MRGPlayerTrackChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         if (!sAfterAlbum.count) return;
         // a moment for the player's up-next to catch up with the new song
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ @try { checkAlbum(); } @catch (NSException *e) {} });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ @try { checkAlbum(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); } });
     }];
 }

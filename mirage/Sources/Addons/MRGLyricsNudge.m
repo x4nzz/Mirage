@@ -330,13 +330,13 @@ __attribute__((constructor)) static void MRGLyricsNudgeInit(void) {
             if (!MRGLyricsNudgeInstalled()) return;
             sNowURI = nil;      // the new song's shift, before the next line is chosen
             syncNow();
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
         [nc addObserverForName:MRGSettingsChangedNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
             if (!MRGLyricsNudgeInstalled()) return;
             sNowURI = nil;
             syncNow();
-            @try { MRGNowRelayout(); } @catch (NSException *e) {}
+            @try { MRGNowRelayout(); } @catch (NSException *e) { MRGDJLog(@"caught %@: %@", e.name, e.reason); }
         }];
     });
 }
