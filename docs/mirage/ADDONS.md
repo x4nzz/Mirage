@@ -129,9 +129,10 @@ Six new add-ons (all off by default, each with its own shop art, icon and batter
 - **Share card** draws a 1080×1350 card of the song on the phone: the cover in glass, the title and artist, the
   position (or not, your choice) and Mirage's mark. It is Mirage's design, not a screenshot, so Spotify's chrome
   never comes along. Nothing leaves the phone until the share sheet is used, and no key is involved.
-- **Lyrics nudge** keeps one shift per song, by URI, and applies it where Mirage draws the lines itself: Pop-up
-  lyrics and Lyrics backdrop. Lines later / earlier move it a quarter second a tap, five seconds at most; a
-  shifted song can be forgotten by swiping it. Vitrine's own lyrics view keeps its timing.
+- **Lyrics nudge** keeps one shift per song, by URI, and adds it to Vitrine's lyrics Delay. Pop-up lyrics,
+  Lyrics backdrop, Vitrine's lyrics, the lock screen and the Live Activity all move by that one amount.
+  Lines later / earlier move it a quarter second a tap, five seconds at most; a shifted song can be forgotten
+  by swiping it. The Lyrics page's Delay slider stays the headphone offset; the nudge is added on top.
 - **Rediscover** lists songs played at least twice (or three or five times), not played for months, most played
   first. It is built only from Mirage's own history on this phone plus any Spotify history you imported. The
   Web API's `/me/tracks` answers 404 to the app's token, so "saved but never played" is not something Mirage can
@@ -158,8 +159,8 @@ Limits, honestly:
 - Queue clock's time is an estimate. On a queue of songs this phone has never played, it can be off by a couple
   of minutes; the ≈ stays until every song is known.
 - Share card is Mirage's own card. It doesn't carry lyrics, Canvas or the Spotify logo.
-- Lyrics nudge moves Mirage's own lines only. If a source's timing is wrong for a different reason (the wrong
-  song's lyrics, say), a shift won't fix it.
+- Lyrics nudge moves every view that uses Vitrine's lyrics clock. If a source's timing is wrong for a different
+  reason (the wrong song's lyrics, say), a shift won't fix it.
 - Rediscover is as old as your history here. A fresh install starts empty and fills over months; imported Spotify
   history can fill it at once. It can only play what the history can name, so the extended export's track URIs
   count and the shorter Account data export's plays do not (those still count elsewhere in the DJ).

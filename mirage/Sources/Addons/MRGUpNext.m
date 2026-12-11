@@ -306,21 +306,21 @@ static void applyCover(UIView *tilt) {
     BOOL on = MRGAddonInstalled(kAddon);
     UIView *cover = MRGNowCoverIn(tilt);
     if (!on) {
-        [row removeFromSuperview]; [card removeFromSuperview];
+        MRGNowOfferSlot(MRGNowSlotCoverFoot, kAddon, row, nil);
+        [card removeFromSuperview];
         if (hold) { [tilt removeGestureRecognizer:hold]; objc_setAssociatedObject(tilt, &kHoldKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
         return;
     }
     if (!cover) return;
     if (!sViews) sViews = [NSHashTable weakObjectsHashTable];
     CGRect b = cover.bounds;
+    // Offered whenever the row is on. The kit hides it while lyrics own the cover, and puts it back when they let go.
     if (showRow()) {
         if (!row) { row = [MRGUpNextRow new]; objc_setAssociatedObject(tilt, &kRowKey, row, OBJC_ASSOCIATION_RETAIN_NONATOMIC); [sViews addObject:row]; [row show:sNext ?: @[]]; }
-        CGFloat h = 46, inset = 12;
-        CGRect f = CGRectMake(inset, b.size.height - h - inset, b.size.width - 2 * inset, h);
-        if (row.superview != cover) [cover addSubview:row];
-        if (!CGRectEqualToRect(row.frame, f)) row.frame = f;
-    } else [row removeFromSuperview];
-    if (holdCard()) {
+        if (row.bounds.size.height < 20) row.bounds = CGRectMake(0, 0, 10, 46);
+        MRGNowOfferSlot(MRGNowSlotCoverFoot, kAddon, row, cover);
+    } else MRGNowOfferSlot(MRGNowSlotCoverFoot, kAddon, row, nil);
+    if (holdCard() && MRGNowSlotOpen(MRGNowSlotCoverFoot)) {
         if (!card) { card = [MRGUpNextCard new]; objc_setAssociatedObject(tilt, &kCardKey, card, OBJC_ASSOCIATION_RETAIN_NONATOMIC); [sViews addObject:card]; }
         CGFloat inset = 14, h = MIN([MRGUpNextCard height], b.size.height - 2 * inset);
         CGRect f = CGRectMake(inset, (b.size.height - h) / 2, b.size.width - 2 * inset, h);
@@ -355,6 +355,7 @@ static void applyCover(UIView *tilt) {
 - (NSString *)addonBatteryNote { return @"Low: one queue read per song, no animation."; }
 - (NSArray<MRGAddonSetting *> *)addonSettings {
     MRGAddonSetting *row = [MRGAddonSetting toggle:@"row" title:@"Row on the cover" fallback:YES];
+    row.footer = @"Along the bottom of the cover. Lyrics on the cover move it off.";
     MRGAddonSetting *when = [MRGAddonSetting picker:@"when" title:@"Row shows" options:@[@"Always", @"Near the end"] values:@[@0, @1] fallback:@0];
     when.footer = @"Near the end shows the row over a song's last 30 seconds, like a radio's coming-up.";
     MRGAddonSetting *card = [MRGAddonSetting toggle:@"card" title:@"Card on hold" fallback:YES];

@@ -17,7 +17,6 @@
 #import "MRGPrefs.h"
 #import "MRGDJLog.h"
 #import "MRGNowKit.h"
-#import "MRGLyricsNudge.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <dlfcn.h>
@@ -33,7 +32,7 @@ typedef void (*AskFn)(NSString *);
 typedef NSString *(*TextFn)(id);
 static LinesFn sgLines;
 static LeadFn sgLead;
-static PosFn sgPos;
+static PosFn sgPos, sgDelay;
 static TrackFn sgTrack;
 static AskFn sgAsk;
 static TextFn sgText;
@@ -51,6 +50,7 @@ static void resolveSymbols(void) {
     sgLines = dlsym(RTLD_DEFAULT, "SGKaraokeLinesForTrack");
     sgLead = dlsym(RTLD_DEFAULT, "SGKaraokeLeadLine");
     sgPos = dlsym(RTLD_DEFAULT, "SGKaraokePositionMs");
+    sgDelay = dlsym(RTLD_DEFAULT, "SGKaraokeDelayMs");
     sgTrack = dlsym(RTLD_DEFAULT, "SGKaraokePlayingTrack");
     sgAsk = dlsym(RTLD_DEFAULT, "SGKaraokeRequestLyrics");
     sgText = dlsym(RTLD_DEFAULT, "SGKaraokeLineText");
@@ -611,9 +611,8 @@ static void watchLyricsCard(void) {
 - (void)tick {
     if (!_wants || !_labels.count || !sgLead) return;
     NSInteger ms = sgPos ? sgPos() : 0;
-    // Lyrics nudge: this song's shift, if it has one, holds the highlight back (or moves it on early).
-    NSInteger nudge = MRGLyricsNudgeMS();
-    if (nudge) ms = MAX(0, ms - nudge);
+    // Delay plus this song's nudge: the same clock Vitrine's lyrics, the lock screen and the Live Activity use.
+    if (ms >= 0 && sgDelay) ms -= sgDelay();
     NSInteger index = ms >= 0 ? sgLead(_lines, ms) : -1;
     if (index >= (NSInteger)_labels.count) index = (NSInteger)_labels.count - 1;
     if (index != _active) {

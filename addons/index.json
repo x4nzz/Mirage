@@ -174,7 +174,7 @@
     {
       "id": "lyrics-nudge",
       "name": "Lyrics nudge",
-      "description": "Move a song's synced lines a quarter second at a time until they sit on the beat this pressing actually has, and keep that shift for that song. Applies where Mirage draws the lines itself: Pop-up lyrics and Lyrics backdrop.",
+      "description": "Move a song's synced lines a quarter second at a time until they sit on the beat this pressing actually has, and keep that shift for that song. The shift is part of the lyrics clock, so Pop-up lyrics, Lyrics backdrop, Vitrine's lyrics, the lock screen and the Live Activity all move together.",
       "preview": "https://raw.githubusercontent.com/x4nzz/Mirage/main/addons/previews/lyrics-nudge.png",
       "version": "1.0",
       "type": "Now Playing",

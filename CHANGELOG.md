@@ -1,6 +1,11 @@
 # Changelog
 
-Mirage 0.6.9 is documented first. Vitrine's release notes follow, unchanged.
+Mirage 0.6.10 is documented first. Vitrine's release notes follow, unchanged.
+
+## Mirage 0.6.10
+
+- **One layout for the Now Playing cover.** Share card, Queue clock and Up Next ask the Now Playing kit for a slot (top-left, top-right, the bottom row) instead of pinning their own frames. Vinyl takes the corners. Lyrics backdrop, once the lines are up, takes the corners and the bottom row, and gives them back when the cover does.
+- **One lyrics clock.** A song's lyrics nudge is added to Vitrine's Delay. Pop-up lyrics, Lyrics backdrop, Vitrine's lyrics, the lock screen and the Live Activity all move by that amount. The Delay slider stays the headphone offset. Lyrics backdrop used to apply that Delay the other way; it now waits, the same as the other views.
 
 ## Mirage 0.6.9
 

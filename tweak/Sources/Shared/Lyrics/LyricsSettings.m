@@ -77,9 +77,10 @@ SGModRow *SGLyricsWordTimingRow(void) {
     return SGOptionRow(@"Simulate word timing", nil, SGKeyLyricsSimulateWords);
 }
 
-// Read wherever lines are timed, so it applies as the thumb moves.
+// The stored Delay only. SGKaraokeDelayMs also carries Mirage's per-song nudge, which would move this
+// slider under the thumb. The lines read SGKaraokeDelayMs, so the thumb still applies at once.
 SGModRow *SGLyricsDelayRow(void) {
-    return SGSliderRow(@"Delay", nil, 0, 1000, 25, ^double { return SGKaraokeDelayMs(); },
+    return SGSliderRow(@"Delay", nil, 0, 1000, 25, ^double { return SGInt(SGKeyLyricsDelay, 0); },
                        ^(double value) { SGSetInt(SGKeyLyricsDelay, lround(value)); },
                        ^NSString *(double value) { return [NSString stringWithFormat:@"%ld ms", lround(value)]; });
 }

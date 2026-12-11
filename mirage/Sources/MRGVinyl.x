@@ -734,6 +734,7 @@ static void MRGVinylApply(UIView *tilt) {
     @try {
         if (!tilt || tilt.bounds.size.width < 200) return;
         if (!MRGAddonInstalled(@"vinyl")) {
+            MRGNowReleaseCover(@"vinyl");
             if (objc_getAssociatedObject(tilt, &kVinylKey)) { restore(tilt); logState(@"off, Now Playing is stock again"); }
             return;
         }
@@ -796,6 +797,8 @@ static void MRGVinylApply(UIView *tilt) {
         // The tilt view no longer clips (the record overhangs it), so the cover clips itself to the same rounding.
         MRGNowRoundCover(tilt, YES);
         placeSleeve(tilt, coverIn(tilt), dir);
+        // The sleeve owns the corners: Share card and Queue clock sit on the art, and the record hangs past it.
+        MRGNowClaimCover(@"vinyl", YES, NO);
         if (fresh && tilt.window && CACurrentMediaTime() < sg_glideUntil) {
             vinyl.alpha = 0;
             [UIView animateWithDuration:0.35 animations:^{ vinyl.alpha = 1; }];

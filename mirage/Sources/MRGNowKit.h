@@ -26,6 +26,22 @@ void MRGNowAddCoverClient(MRGNowCoverClient client);
 BOOL MRGNowKitRunning(void);          // the hooks are in (Spotify had the classes, and the build is allowed)
 void MRGNowRelayout(void);            // every client again, now, for what's on screen (after a setting changed)
 
+// One layout for the controls that sit on the cover. An add-on offers its view; the kit puts it in the slot.
+// A cover owner (Vinyl clears the corners, lyrics on the cover clear the corners and the foot) takes the slot
+// back, on every cover, until it lets go. Several covers can offer the same slot: each keeps its own view.
+typedef NS_ENUM(NSInteger, MRGNowSlot) {
+    MRGNowSlotCoverTopLeft,
+    MRGNowSlotCoverTopRight,
+    MRGNowSlotCoverFoot,
+};
+// `cover` nil drops this view. The kit places it at the end of the cover pass, and again from MRGNowRefreshSlots.
+void MRGNowOfferSlot(MRGNowSlot slot, NSString *owner, UIView *view, UIView *cover);
+void MRGNowRefreshSlots(void);
+BOOL MRGNowSlotOpen(MRGNowSlot slot);
+// `corners` hides the two corner slots. `foot` hides the row along the bottom. Both can be set.
+void MRGNowClaimCover(NSString *owner, BOOL corners, BOOL foot);
+void MRGNowReleaseCover(NSString *owner);
+
 UIStackView *MRGNowRowIn(UIView *root);     // a unit's row: a stack wider than 200pt holding 2 items or more
 UIView *MRGNowCoverIn(UIView *tilt);        // the cover inside a tilt view: its biggest visible subview
 UIImage *MRGNowCoverImage(UIView *tilt);    // the picture showing in it (an image view's, or a layer's contents)
